@@ -1,0 +1,279 @@
+.island {
+  --tone: var(--sf-violet);
+  position: relative;
+  /* Its tallest card (--tallest, from island.ts) and a little air, so it never touches what's below. */
+  height: calc(var(--tallest, 5.6em) + 0.6em);
+  font-family: var(--font);
+  font-size: clamp(0.8125rem, 0.55rem + 0.75vw, 1.1875rem);
+  font-size: clamp(0.8125rem, min(0.55rem + 0.75vw, 2.2svh), 1.1875rem);
+  line-height: 1.25;
+  user-select: none;
+}
+
+.island .goo {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.island .blobs {
+  position: absolute;
+  inset: 0;
+  filter: url(#island-goo);
+}
+
+.island .blob,
+.island .face {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transition:
+    width var(--spring-time) var(--spring),
+    height var(--spring-time) var(--spring),
+    border-radius var(--spring-time) var(--spring),
+    transform var(--spring-time) var(--spring),
+    opacity 420ms ease,
+    box-shadow 900ms var(--glide);
+}
+
+.island .blob {
+  background: #000;
+}
+
+/* While a resized window changes the island's type, its shapes follow at once (AgentIsland.astro). */
+.island[data-resizing] .blob,
+.island[data-resizing] .face {
+  transition: none;
+}
+
+/* As a spring squeezes a card into the dot, past where it stops, it stays wider than the dot. */
+.island .blob:not(.tucked),
+.island .face:not(.tucked) {
+  min-width: 1.6em;
+}
+
+/* Its own black, so the shape never hangs on the goo filter, which WebKit redraws in software:
+ * the filter only adds the bridges between the pills. */
+.island .face {
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.085),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+/* Only where color-mix() is known: with var() in it, Safari before 16.2 would show no shadow at all. */
+@supports (color: color-mix(in oklab, red, blue)) {
+  .island .face {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.085),
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 16px 46px -14px color-mix(in oklab, var(--tone) 60%, transparent),
+      0 0 70px -24px color-mix(in oklab, var(--tone) 70%, transparent);
+  }
+}
+
+.island .face.tucked {
+  opacity: 0;
+}
+
+.island .tone-violet {
+  --tone: var(--sf-violet);
+}
+
+.island .tone-green {
+  --tone: var(--sf-green);
+}
+
+.island .tone-ember {
+  --tone: var(--sf-ember);
+}
+
+.island .tone-glacier {
+  --tone: var(--sf-glacier);
+}
+
+.island .content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0 1em;
+  color: #fff;
+  animation: island-enter 640ms var(--glide) 60ms both;
+}
+
+/* The words of the step before: they fade out where they were, at their own size. */
+.island .content.leaving {
+  right: auto;
+  bottom: auto;
+  animation: island-leave 200ms ease both;
+}
+
+.island .leaving * {
+  animation: none;
+}
+
+.island .ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.island .ruler .content {
+  position: static;
+  width: max-content;
+  animation: none;
+}
+
+/* A card is measured down to its last row; AgentIsland.astro adds the room under it. */
+.island .ruler .content.card {
+  padding-bottom: 0;
+}
+
+.island .content.card {
+  align-items: flex-start;
+  padding: 0.95em 1.1em;
+}
+
+.island .content:has(.dot:only-child) {
+  justify-content: center;
+  padding: 0;
+}
+
+.island .content.card .dot {
+  margin-top: 0.3em;
+}
+
+.island .dot {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 8px var(--tone);
+}
+
+@supports (color: color-mix(in oklab, red, blue)) {
+  .island .dot {
+    box-shadow:
+      0 0 8px var(--tone),
+      0 0 22px color-mix(in oklab, var(--tone) 70%, transparent);
+  }
+}
+
+.island .dot.thinking {
+  animation: island-breathe 1.5s ease-in-out infinite;
+}
+
+.island .words {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.45em;
+  white-space: nowrap;
+}
+
+.island .card .words {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2em;
+}
+
+.island .who {
+  color: rgb(246 248 255 / 0.62);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.island .what {
+  overflow: hidden;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-overflow: ellipsis;
+}
+
+.island .card .what {
+  font-size: 1.08em;
+}
+
+.island .file {
+  overflow: hidden;
+  color: var(--text-glacier);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  text-overflow: ellipsis;
+}
+
+/* It ends where the card's bottom edge starts to curve: a corner of 1.9em (island.ts), less the padding. */
+.island .bar {
+  height: 4px;
+  margin: 0.5em 0.8em 0 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.island .bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  box-shadow: 0 0 12px var(--tone);
+  transform-origin: left;
+  animation: island-grow 1.3s var(--glide) 140ms both;
+}
+
+.island .action {
+  flex: none;
+  align-self: center;
+  padding: 0.42em 0.9em;
+  border-radius: 999px;
+  background: var(--sf-ember);
+  color: var(--on-aurora);
+  font-size: 0.86em;
+  font-weight: 700;
+}
+
+@keyframes island-enter {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    transform: scale(0.95);
+  }
+}
+
+@keyframes island-leave {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.96);
+  }
+}
+
+@keyframes island-breathe {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes island-grow {
+  from {
+    transform: scaleX(var(--from, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island .content,
+  .island .dot.thinking,
+  .island .bar span {
+    animation: none;
+  }
+}

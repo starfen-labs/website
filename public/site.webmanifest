@@ -1,0 +1,21 @@
+{
+  "name": "Starfen",
+  "short_name": "Starfen",
+  "description": "An Open Agent Environment: a home for AI agents, on your own computer.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#030409",
+  "theme_color": "#030409",
+  "icons": [
+    {
+      "src": "/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

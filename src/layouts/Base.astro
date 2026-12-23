@@ -1,0 +1,153 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  graph?: object[];
+  /** Pages that shouldn't be in search results, such as the one for a missing page. */
+  hidden?: boolean;
+  /** What link previews call the page: an article reads as one. */
+  type?: "website" | "article";
+}
+
+const { title, description, graph = [], hidden = false, type = "website" } = Astro.props;
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site);
+const image = new URL("/og.jpg", site);
+
+const organization = {
+  "@type": "Organization",
+  "@id": new URL("/#organization", site).href,
+  name: "Starfen Labs",
+  url: site.href,
+  logo: new URL("/icon-512.png", site).href,
+  sameAs: ["https://github.com/starfen-labs"],
+};
+const website = {
+  "@type": "WebSite",
+  "@id": new URL("/#website", site).href,
+  name: "Starfen",
+  url: site.href,
+  inLanguage: "en",
+  publisher: { "@id": organization["@id"] },
+};
+const data = { "@context": "https://schema.org", "@graph": [organization, website, ...graph] };
+
+// A link to another of the site's pages is fetched once the pointer rests on it, so that page opens at once.
+// Links to a part of this page are left out: they only scroll.
+const here = Astro.url.pathname;
+const ahead = {
+  prefetch: [
+    {
+      where: { and: [{ href_matches: "/*" }, { not: { selector_matches: `a[href^='#'], a[href='${here}'], a[href^='${here}#']` } }] },
+      eagerness: "moderate",
+    },
+  ],
+};
+const imageAlt =
+  "Starfen, an Open Agent Environment. Where intelligence lives freely. A home for AI agents, on your own computer. Open source. Reach them from any device.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#030409" />
+    <meta name="color-scheme" content="dark light" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Starfen" />
+    <meta property="og:locale" content="en_US" />
+    {!hidden && <meta property="og:url" content={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(data)} />
+    <script type="speculationrules" set:html={JSON.stringify(ahead)} />
+    <script is:inline>
+      // Before the first paint: the sky the visitor chose, or else the system's appearance.
+      let sky = null;
+      try {
+        sky = localStorage.getItem("starfen:sky");
+      } catch {}
+      if (sky ? sky === "day" : matchMedia("(prefers-color-scheme: light)").matches) {
+        document.documentElement.setAttribute("data-sky", "day");
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#eef1fb");
+      }
+      // Before the first paint: whether the visitor keeps things still, and if not, what glides in.
+      try {
+        if (localStorage.getItem("starfen:still")) document.documentElement.setAttribute("data-still", "opened");
+      } catch {}
+      const still = document.documentElement.hasAttribute("data-still");
+      // Scroll bars that stay on screen take the page's style; bars that come and go stay the system's.
+      const bars = document.createElement("div");
+      bars.style.cssText = "position:absolute;top:-200px;width:100px;height:100px;overflow:scroll;visibility:hidden";
+      document.documentElement.append(bars);
+      if (bars.offsetWidth > bars.clientWidth) document.documentElement.setAttribute("data-bars", "classic");
+      bars.remove();
+      // iOS shows :active, the press of a button, only on pages that listen for touches.
+      document.addEventListener("touchstart", () => {}, { passive: true });
+      if (!still && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reveal");
+      // Arriving by a page change, the page glides in as a whole, so its parts don't enter again.
+      addEventListener("pagereveal", (event) => {
+        document.querySelector("main")?.style.removeProperty("view-transition-name");
+        if (event.viewTransition) document.documentElement.setAttribute("data-arrived", "");
+      });
+      // Leaving, <main> takes a name of its own, so it fades where it is, not sliding to the new page's place.
+      addEventListener("pageswap", (event) => {
+        if (event.viewTransition) document.querySelector("main")?.style.setProperty("view-transition-name", "page-out");
+      });
+      // Links within the page glide there. A page opened at a #part is there at once, without the ride.
+      document.addEventListener("click", (event) => {
+        const link = event.target instanceof Element && event.target.closest("a[href*='#']");
+        if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.origin !== location.origin || link.pathname !== location.pathname) return;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const root = document.documentElement;
+        root.style.scrollBehavior = "smooth";
+        const done = () => root.style.removeProperty("scroll-behavior");
+        addEventListener("scrollend", done, { once: true });
+        setTimeout(done, 3000);
+      });
+    </script>
+    <!-- Without scripts, the menu can't open: its button keeps its place, unseen. The footer has the links.
+         Nor can the sky and motion switches do anything, so they're not there. -->
+    <noscript><style>.menu { visibility: hidden; } [data-sky-switch], [data-motion] { display: none !important; }</style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/reveal";
+      import "../scripts/away";
+      import "../scripts/scrollable";
+      import "../scripts/edges";
+    </script>
+  </body>
+</html>

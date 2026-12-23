@@ -1,0 +1,116 @@
+---
+/** Night or day for the whole page. The visitor's choice is kept; until they make one, the system's
+ * appearance decides, and the page follows it as it changes. */
+---
+
+<button class="sky-switch" type="button" data-sky-switch>
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.4 6.4 0 0 0 10.2 10.2Z" /></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.4" />
+    <path d="M12 2.2v2.3M12 19.5v2.3M2.2 12h2.3M19.5 12h2.3M5.07 5.07l1.63 1.63M17.3 17.3l1.63 1.63M5.07 18.93l1.63-1.63M17.3 6.7l1.63-1.63" />
+  </svg>
+  <span class="visually-hidden" data-label>Switch to day</span>
+</button>
+
+<script>
+  import { chosen, isDay, setDay } from "../scripts/theme";
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-sky-switch]");
+  const paint = () => {
+    const day = isDay();
+    const name = day ? "Switch to night" : "Switch to day";
+    for (const button of buttons) {
+      button.title = name;
+      const label = button.querySelector("[data-label]");
+      if (label) label.textContent = name;
+    }
+  };
+  for (const button of buttons) {
+    button.addEventListener("click", () => setDay(!isDay(), button));
+    // A held key repeats its press: the sky turns once per press, so the page never flashes.
+    button.addEventListener("keydown", (event) => event.repeat && event.preventDefault());
+  }
+  document.addEventListener("sky", paint);
+  paint();
+
+  // Until the visitor chooses, the page follows the system's appearance as it changes.
+  const system = matchMedia("(prefers-color-scheme: light)");
+  system.addEventListener("change", () => chosen() || setDay(system.matches, null, false));
+  // A choice made in another tab, or while this page waited in the browser's cache.
+  const follow = () => {
+    const sky = chosen();
+    if (sky) setDay(sky === "day", null, false);
+  };
+  addEventListener("storage", (event) => event.key === "starfen:sky" && follow());
+  addEventListener("pageshow", (event) => event.persisted && follow());
+
+  // Paper is white, so a night page prints in day colors, and turns back after.
+  let printed = false;
+  addEventListener("beforeprint", () => {
+    printed = !isDay();
+    if (printed) setDay(true, null, false);
+  });
+  addEventListener("afterprint", () => printed && setDay(false, null, false));
+</script>
+
+<style>
+  .sky-switch {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--fg);
+    background: var(--control);
+    box-shadow: var(--rim);
+    cursor: pointer;
+    transition:
+      transform 500ms var(--spring),
+      background-color 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .sky-switch:hover {
+      background: var(--control-hover);
+    }
+  }
+
+  .sky-switch:active {
+    transform: scale(0.92);
+    transition-duration: 120ms;
+  }
+
+  .sky-switch svg {
+    grid-area: 1 / 1;
+    width: 19px;
+    height: 19px;
+    fill: currentColor;
+    transition:
+      transform 800ms var(--spring),
+      opacity 400ms ease;
+  }
+
+  .sun path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  /* The button shows the sky that's up, from the first paint (Base.astro); the other one turns away, small. */
+  :global(:root[data-sky="day"]) .moon,
+  :global(:root:not([data-sky="day"])) .sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+  }
+
+  @media (forced-colors: active) {
+    .sky-switch {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

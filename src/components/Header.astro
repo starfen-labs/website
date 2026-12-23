@@ -1,0 +1,506 @@
+---
+import Mark from "./Mark.astro";
+import GitHub from "./GitHub.astro";
+import SkyToggle from "./SkyToggle.astro";
+import MotionToggle from "./MotionToggle.astro";
+
+const links = [
+  { href: "/open-agent-environment/", label: "What’s an OAE" },
+  { href: "/#agents", label: "Agents" },
+  { href: "/#standards", label: "Open standards" },
+  { href: "/#roadmap", label: "Roadmap" },
+  { href: "/#try", label: "Try it" },
+];
+const here = Astro.url.pathname;
+---
+
+<header class="bar" data-bar>
+  <nav class="wrap inner" aria-label="Main">
+    <a class="brand" href="/" aria-label="Starfen, home" aria-current={here === "/" ? "page" : undefined}>
+      <Mark size={26} id="mark-bar" ink />
+      <span>Starfen</span>
+    </a>
+    <ul class="links">
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a href={href} aria-current={here === href ? "page" : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="code" href="https://github.com/starfen-labs/starfen" aria-label="GitHub">
+      <GitHub />
+      <span>GitHub</span>
+    </a>
+    <SkyToggle />
+    <span class="motion-slot"><MotionToggle /></span>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="menu-sheet" data-menu>
+      <span class="visually-hidden">Menu</span>
+      <i aria-hidden="true"></i>
+      <i aria-hidden="true"></i>
+    </button>
+  </nav>
+  <nav class="sheet glass" id="menu-sheet" aria-label="Menu" data-sheet inert>
+    <ul>
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a href={href} aria-current={here === href ? "page" : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="sheet-tools"><MotionToggle look="words" /></div>
+  </nav>
+</header>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-bar]");
+  const menu = document.querySelector<HTMLButtonElement>("[data-menu]");
+  const sheet = document.querySelector<HTMLElement>("[data-sheet]");
+  if (bar) {
+    const update = () => bar.toggleAttribute("data-scrolled", window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+  if (bar && menu && sheet) {
+    const open = (yes: boolean) => {
+      bar.toggleAttribute("data-open", yes);
+      menu.setAttribute("aria-expanded", String(yes));
+      sheet.inert = !yes;
+    };
+    menu.addEventListener("click", () => open(menu.getAttribute("aria-expanded") !== "true"));
+    // A tap on the dimmed page lands on the bar itself (its ::after).
+    bar.addEventListener("click", (event) => event.target === bar && open(false));
+    // A link to another page leaves the menu whole, so it goes with the page; any other link closes it.
+    sheet.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest("a");
+      const away = link && link.pathname !== location.pathname && !(event.metaKey || event.ctrlKey || event.shiftKey);
+      if (link && !away) open(false);
+    });
+    addEventListener("pageshow", (event) => event.persisted && open(false));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && bar.hasAttribute("data-open")) {
+        open(false);
+        menu.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (bar.hasAttribute("data-open") && !bar.contains(event.target as Node)) open(false);
+    });
+    // It closes when focus leaves it, so that it never hides where the keyboard is.
+    bar.addEventListener("focusout", (event) => {
+      const to = event.relatedTarget as Node | null;
+      // Only when focus moves somewhere else: Safari moves it to nowhere on a tap, before the tap lands.
+      if (to && bar.hasAttribute("data-open") && !bar.contains(to)) open(false);
+    });
+    matchMedia("(min-width: 53.8125em)").addEventListener("change", (wide) => wide.matches && open(false));
+  }
+</script>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* The bar's glass is a layer of its own, so that the menu's glass blurs the page, not the bar. */
+  .bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(var(--void) / 0.55);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    box-shadow: 0 1px 0 var(--edge);
+    opacity: 0;
+    transition:
+      opacity 600ms var(--glide),
+      background-color 400ms ease;
+  }
+
+  .bar[data-scrolled]::before,
+  .bar[data-open]::before {
+    opacity: 1;
+  }
+
+  /* By day the bar's glass is less clear, so its links still read over the dark panels below. */
+  :global(:root[data-sky="day"]) .bar::before {
+    background: rgb(var(--void) / 0.8);
+  }
+
+  /* While pages change, the bar is a picture with nothing behind it to blur: it turns nearly solid
+   * at once, and back slowly after. */
+  :global(:root:active-view-transition:not([data-turning])) .bar::before {
+    background: rgb(var(--void) / 0.92);
+    transition: none;
+  }
+
+  :global(:root:active-view-transition:not([data-turning])) .sheet {
+    background: rgb(var(--sheet));
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 64px;
+  }
+
+  .brand {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg);
+    font-weight: 700;
+    font-size: 1.1875rem;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .links {
+    display: flex;
+    gap: 4px;
+    margin: 0 18px 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Just above the menu's width, the links draw in a little, so the name keeps its room. */
+  .links a {
+    display: block;
+    padding: 8px clamp(10px, 4.04vw - 24.8px, 14px);
+    border-radius: 999px;
+    color: var(--fg-2);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color 300ms ease,
+      background-color 300ms ease;
+  }
+
+  .links a[aria-current="page"] {
+    color: var(--fg);
+    background: rgb(var(--ink) / 0.07);
+  }
+
+  @media (hover: hover) {
+    .links a:hover {
+      color: var(--fg);
+      background: rgb(var(--ink) / 0.07);
+    }
+  }
+
+  .code {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--control);
+    box-shadow: var(--rim);
+    transition:
+      transform 500ms var(--spring),
+      background-color 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .code:hover {
+      background: var(--control-hover);
+      transform: translateY(-1px);
+    }
+  }
+
+  .code:active {
+    transform: scale(0.95);
+    transition-duration: 120ms;
+  }
+
+  .code :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  .menu {
+    display: none;
+    position: relative;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--control);
+    box-shadow: var(--rim);
+    color: var(--fg);
+    cursor: pointer;
+    transition:
+      transform 500ms var(--spring),
+      background-color 300ms ease;
+  }
+
+  .menu:active {
+    transform: scale(0.92);
+    transition-duration: 120ms;
+  }
+
+  .menu i {
+    position: absolute;
+    left: 13px;
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform 600ms var(--spring);
+  }
+
+  .menu i:first-of-type {
+    top: 16px;
+  }
+
+  .menu i:last-of-type {
+    top: 24px;
+  }
+
+  [data-open] .menu i:first-of-type {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  [data-open] .menu i:last-of-type {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  .sheet {
+    position: absolute;
+    top: calc(64px + env(safe-area-inset-top));
+    right: max(var(--pad), env(safe-area-inset-right));
+    left: max(var(--pad), env(safe-area-inset-left));
+    display: none;
+    padding: 10px;
+    border-radius: 28px;
+    background: rgb(var(--sheet) / 0.86);
+    opacity: 0;
+    transform: translateY(-14px) scale(0.92);
+    transform-origin: top right;
+    visibility: hidden;
+    transition:
+      opacity 200ms ease 120ms,
+      transform 600ms var(--glide),
+      visibility 0s linear 320ms;
+  }
+
+  [data-open] .sheet {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 180ms ease-out,
+      transform 700ms var(--spring),
+      visibility 0s;
+  }
+
+  .motion-slot {
+    display: contents;
+  }
+
+  .sheet-tools {
+    margin: 6px 8px 0;
+    padding: 14px 10px 8px;
+    border-top: 1px solid rgb(var(--ink) / 0.08);
+  }
+
+  .sheet-tools :global(.motion) {
+    font-size: 1rem;
+  }
+
+  /* With less motion there is no Pause, and so no row for it. */
+  @media (prefers-reduced-motion: reduce) {
+    .sheet-tools {
+      display: none;
+    }
+  }
+
+  /* The links come after the glass and leave before it, so they never show over the page's words. */
+  .sheet ul,
+  .sheet-tools {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 120ms ease,
+      transform 400ms var(--glide);
+  }
+
+  [data-open] .sheet ul,
+  [data-open] .sheet-tools {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 360ms ease 150ms,
+      transform 700ms var(--glide) 150ms;
+  }
+
+  /* While the menu is open, the page under it stays still. */
+  :global(html:has(.bar[data-open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* Where the screen is too short for the whole menu, it scrolls within itself. */
+  .sheet {
+    max-height: calc(100vh - 72px - env(safe-area-inset-top));
+    max-height: calc(100dvh - 72px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Wider than a phone, the menu is a panel under its button, not a sheet across the page. */
+  @media (min-width: 521px) {
+    .sheet {
+      left: auto;
+      width: min(320px, calc(100% - 2 * var(--pad)));
+    }
+  }
+
+  /* Behind the open menu, the page dims; a tap there lands on the bar, which closes it. */
+  .bar::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: rgb(var(--void) / 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 300ms ease,
+      visibility 0s 300ms;
+  }
+
+  .bar[data-open]::after {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 260ms ease;
+  }
+
+  .sheet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sheet a {
+    display: block;
+    padding: 14px 18px;
+    border-radius: 18px;
+    color: var(--fg);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    transition: background-color 300ms ease;
+  }
+
+  .sheet a[aria-current="page"] {
+    background: rgb(var(--ink) / 0.08);
+  }
+
+  @media (hover: hover) {
+    .sheet a:hover {
+      background: rgb(var(--ink) / 0.08);
+    }
+  }
+
+  /* On a phone held sideways, the links sit closer, so all of them fit under the bar. */
+  @media (max-height: 480px) {
+    .sheet a {
+      padding-block: 10px;
+      font-size: 1.125rem;
+      line-height: 1.35;
+    }
+  }
+
+  /* In em, so a larger default text size moves the links into the menu before they wrap. */
+  @media (max-width: 53.75em) {
+    .links {
+      display: none;
+    }
+
+    .code {
+      margin-left: auto;
+    }
+
+    .motion-slot {
+      display: none;
+    }
+
+    .menu,
+    .sheet {
+      display: block;
+    }
+  }
+
+  /* Up to 1080px, GitHub is only its mark, so the two switches fit beside the links. */
+  @media (min-width: 53.8125em) and (max-width: 67.5em) {
+    .code span {
+      display: none;
+    }
+
+    .code {
+      padding: 0;
+      width: 42px;
+      height: 42px;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .code span {
+      display: none;
+    }
+
+    .code {
+      padding: 0;
+      width: 42px;
+      height: 42px;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .bar::before {
+      background: rgb(var(--void) / 0.97);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .sheet {
+      background: rgb(var(--sheet));
+    }
+  }
+
+  /* High-contrast modes drop backgrounds and shadows: an outline keeps each shape. */
+  @media (forced-colors: active) {
+    .menu,
+    .sheet {
+      border: 1px solid CanvasText;
+    }
+
+    /* The lines are drawn with a background, which these modes would paint over. */
+    .menu i {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
+</style>
