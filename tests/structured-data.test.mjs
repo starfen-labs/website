@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { withoutTags } from "./html.mjs";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 const pages = (dir) =>
@@ -24,10 +25,9 @@ const plain = (text) =>
 // What a visitor reads: the body without its scripts, styles, and pictures, and without tags.
 const shown = (html) =>
   plain(
-    html
-      .replace(/<head>[\s\S]*?<\/head>/, " ")
-      .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, " ")
-      .replace(/<[^>]+>/g, ""),
+    withoutTags(
+      html.replace(/<head>[\s\S]*?<\/head>/, " ").replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, " "),
+    ),
   );
 
 const said = (graph) =>

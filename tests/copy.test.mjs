@@ -2,10 +2,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { withoutTags } from "./html.mjs";
 
 const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
 const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
-const text = (part) => part.replace(/<[^>]+>/g, "").replace(/&[^;\s]+;/g, "");
+const text = (part) => withoutTags(part).replace(/&[^;\s]+;/g, "");
 
 // zsh, as macOS sets it up, passes a "# note" on to the command, so no copy may hold one.
 test("the terminal's notes stay out of what is copied", () => {
