@@ -124,10 +124,8 @@
   navigation: auto;
 }
 
-/* Between pages, only what's in <main> moves: the old fades back where it is, and the new glides in.
- * The old one is renamed as it leaves (Base.astro), so the two never pair and slide between scrolls. */
+/* The page's own color is on <main>, not the body: see html, below. */
 main {
-  view-transition-name: page;
   background: var(--bg);
 }
 
@@ -137,17 +135,13 @@ main {
   view-transition-name: bar;
 }
 
-/* The new page is a name only it has, which would be drawn last, over the bar. */
-::view-transition-group(bar) {
-  z-index: 1;
-}
-
-/* The old page is gone before the new one comes, so their titles never show at once. */
-::view-transition-old(page-out) {
+/* The rest moves as one picture of the screen: on iPhone, Safari puts a part as tall as a page, named on
+ * its own, in the wrong place. The old is gone before the new comes, so two titles never show at once. */
+::view-transition-old(root) {
   animation: page-out 200ms ease-out both;
 }
 
-::view-transition-new(page) {
+::view-transition-new(root) {
   animation: page-in var(--glide-time) var(--glide) 160ms both;
 }
 
@@ -173,7 +167,6 @@ main {
 }
 
 /* Turning the sky: the page is one picture, and the new sky opens as a circle from the button. */
-:root[data-turning] main,
 :root[data-turning] [data-bar] {
   view-transition-name: none;
 }
