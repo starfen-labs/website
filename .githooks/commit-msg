@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# The title follows Conventional Commits in 72 characters at most, as starfen-labs/.github checks pull request titles.
+title=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d' | head -n 1)
+[[ $title =~ ^(Merge |fixup! |squash! |amend! ) ]] && exit 0
+types="feat|fix|docs|refactor|test|perf|build|ci|chore|revert"
+shape="^($types)(\([a-z0-9][a-z0-9/._-]*\))?!?: [^ ].*[^. ]$"
+if [[ ! $title =~ $shape ]]; then
+  echo "Write the title as type(scope): summary, such as \"fix: keep the island's bar inside it\". The scope is optional, ! marks a breaking change, and there's no period at the end. Types: ${types//|/, }." >&2
+  exit 1
+fi
+if (( ${#title} > 72 )); then
+  echo "The title has ${#title} characters. Keep it to 72." >&2
+  exit 1
+fi
