@@ -1,0 +1,162 @@
+---
+import Mark from "./Mark.astro";
+
+const columns = [
+  {
+    title: "Starfen",
+    links: [
+      { href: "https://github.com/starfen-labs/starfen", label: "Code on GitHub" },
+      { href: "/#roadmap", label: "Roadmap" },
+      { href: "/#try", label: "Try it" },
+    ],
+  },
+  {
+    title: "Learn",
+    links: [
+      { href: "/open-agent-environment/", label: "What’s an Open Agent Environment?" },
+      { href: "/#agents", label: "Personal and Working Agents" },
+      { href: "/#standards", label: "Open standards" },
+    ],
+  },
+  {
+    title: "Starfen Labs",
+    links: [
+      { href: "https://github.com/starfen-labs", label: "GitHub" },
+      { href: "https://github.com/starfen-labs/.github/blob/main/CONTRIBUTING.md", label: "Contributing" },
+      { href: "https://github.com/starfen-labs/.github/blob/main/SECURITY.md", label: "Security" },
+      { href: "https://github.com/starfen-labs/skills", label: "Skills for contributors" },
+      { href: "https://github.com/starfen-labs/.github/tree/main/assets/brand", label: "Brand assets" },
+    ],
+  },
+];
+---
+
+<footer class="foot">
+  <div class="wrap grid">
+    <div class="about">
+      <a class="brand" href="/" aria-label="Starfen, home">
+        <Mark size={30} id="mark-foot" ink />
+        <span>Starfen</span>
+      </a>
+      <p>Where intelligence lives freely.</p>
+      <p class="small">An Open Agent Environment by Starfen Labs. Open source under the MIT License.</p>
+    </div>
+    {
+      columns.map(({ title, links }) => (
+        <nav aria-label={title}>
+          <h2>{title}</h2>
+          <ul>
+            {links.map(({ href, label }) => (
+              <li>
+                <a href={href}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="wrap base">
+    <p>© 2026 Starfen Labs</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    position: relative;
+    padding: 72px 0 40px;
+    border-top: 1px solid rgb(var(--ink) / 0.08);
+    background: linear-gradient(to bottom, rgb(var(--night) / 0.6), var(--bg));
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    overflow-wrap: break-word;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .about p {
+    margin-top: 14px;
+    color: var(--fg-2);
+  }
+
+  .about .small {
+    max-width: 22rem;
+    color: var(--fg-3);
+    font-size: 0.9375rem;
+  }
+
+  h2 {
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+
+  ul {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    text-wrap: balance;
+  }
+
+  li + li {
+    margin-top: 10px;
+  }
+
+  nav a {
+    position: relative;
+    color: var(--fg-2);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  /* Easier to tap: the space between the rows is part of each link, and nothing moves. */
+  nav a::before {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+
+  @media (hover: hover) {
+    nav a:hover {
+      color: var(--fg);
+      text-decoration: underline;
+    }
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 56px;
+    color: var(--fg-3);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

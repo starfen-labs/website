@@ -1,0 +1,10 @@
+{
+  "name": "starfen-website",
+  "compatibility_date": "2026-12-23",
+  // Only static files: Astro builds them into dist/, and Cloudflare serves them.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

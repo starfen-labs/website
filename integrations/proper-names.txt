@@ -1,0 +1,13 @@
+# Proper names, kept on one line on every page: one per line, as the copy writes them. A plural or a
+# possessive ending is covered. In titles, a name of three words or more may still break.
+Agent Skills
+Claude API
+Claude Code
+MIT License
+Model Context Protocol
+Open Agent Environment
+OpenAI SDK
+Personal Agent
+Responses API
+Starfen Labs
+Working Agent

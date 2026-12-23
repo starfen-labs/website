@@ -1,0 +1,723 @@
+/* Starfen's colors and fonts come from the brand skill. Night is the default sky. */
+:root {
+  interpolate-size: allow-keywords;
+
+  --sf-green: #1aff9b;
+  --sf-glacier: #49eaf2;
+  --sf-violet: #9283ff;
+  --sf-pink: #ff7fc0;
+  --sf-ember: #ffbd4a;
+  --sf-flare: #ff6266;
+  --sf-lavender: #8e9acd;
+  --sf-sage: #a3c8b3;
+  --sf-void: #030409;
+  --sf-night: #0a0c17;
+  --sf-dusk: #181b2d;
+  --sf-ink: #292c35;
+  --sf-frost: #e6eaf5;
+  --sf-mist: #f6f7fb;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Inter", "Helvetica Neue", sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Springs, as curves any browser knows; below, sampled into linear() where it's known. Durations go with them. */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-time: 1030ms;
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --glide-time: 935ms;
+
+  --wide: 1240px;
+  --pad: clamp(20px, 5vw, 56px);
+  --section: clamp(64px, 7vw, 112px);
+}
+
+/* What turns with the sky. The RGB ones take any alpha, as rgb(var(--ink) / 0.07). Parts that stay
+ * at night under a day sky keep these too: the island, the phone, and the terminals. */
+:root,
+.night,
+.island {
+  color-scheme: dark;
+  --ink: 246 248 255;
+  --void: 3 4 9;
+  --sheet: 12 14 26;
+  --night: 10 12 23;
+  --solid: 20 22 34;
+  --bg: var(--sf-void);
+  --deep: var(--sf-dusk);
+  --fg: #f6f8ff;
+  --fg-2: rgb(246 248 255 / 0.74);
+  --fg-3: rgb(246 248 255 / 0.58);
+  --text-green: #1aff9b;
+  --text-glacier: #49eaf2;
+  --text-violet: #a99dff;
+  --text-pink: #ff7fc0;
+  --text-ember: #ffbd4a;
+  --on-aurora: #05060a;
+  --focus: var(--sf-glacier);
+  --glass: rgb(246 248 255 / 0.055);
+  --glass-strong: rgb(246 248 255 / 0.085);
+  --glass-fill: linear-gradient(160deg, rgb(246 248 255 / 0.09), rgb(246 248 255 / 0.03) 42%, rgb(246 248 255 / 0.05));
+  --rim: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.075);
+  --edge: rgb(255 255 255 / 0.07);
+  --control: rgb(246 248 255 / 0.08);
+  --control-hover: rgb(246 248 255 / 0.14);
+  --glow: inset 0 -28px 56px -36px rgb(146 131 255 / 0.4), inset 0 28px 48px -40px rgb(73 234 242 / 0.22);
+  --drop: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+}
+
+/* The day: the brand's day colors on a bright sky. Its text colors keep 4.5:1 or more on --bg. */
+:root[data-sky="day"] {
+  color-scheme: light;
+  --ink: 20 23 38;
+  --void: 238 241 251;
+  --sheet: 248 249 254;
+  --night: 226 230 245;
+  --solid: 255 255 255;
+  --bg: #eef1fb;
+  --deep: #dfe4f7;
+  --fg: #141726;
+  --fg-2: rgb(20 23 38 / 0.76);
+  --fg-3: rgb(20 23 38 / 0.66);
+  --text-green: #006b42;
+  --text-glacier: #00666f;
+  --text-violet: #5d3fd8;
+  --text-pink: #c61d78;
+  --text-ember: #915b00;
+  --focus: #00666f;
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-strong: rgb(255 255 255 / 0.66);
+  --glass-fill: linear-gradient(160deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.6) 42%, rgb(255 255 255 / 0.7));
+  --rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(20 23 38 / 0.07);
+  --edge: rgb(20 23 38 / 0.08);
+  --control: rgb(255 255 255 / 0.62);
+  --control-hover: rgb(255 255 255 / 0.9);
+  --glow: inset 0 -28px 56px -36px rgb(146 131 255 / 0.2), inset 0 28px 48px -40px rgb(73 234 242 / 0.14);
+  --drop: 0 24px 60px -32px rgb(44 52 110 / 0.28);
+}
+
+/* Safari before 17.2 doesn't know linear(), and a transition naming it would be dropped whole. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.0772, 0.2422, 0.4445, 0.6459, 0.8217, 0.9652, 1.0576, 1.1109, 1.1319, 1.1292, 1.1114, 1.0843, 1.057, 1.032, 1.0117, 0.997, 0.9873, 0.983, 0.9824, 0.9841, 0.9872, 0.9909, 0.9945, 0.9975, 0.9998, 1.0013, 1.0021, 1.0024, 1.0022, 1.0019, 1.0014, 1.0009, 1.0005, 1);
+    --glide: linear(0, 0.0334, 0.1122, 0.2095, 0.323, 0.4302, 0.538, 0.6301, 0.7157, 0.7843, 0.8447, 0.8906, 0.929, 0.9567, 0.9785, 0.9933, 1.0039, 1.0103, 1.0142, 1.0159, 1.0161, 1.0154, 1.014, 1.0123, 1.0105, 1.0088, 1.0071, 1.0056, 1.0043, 1.0032, 1.0023, 1.0016, 1.001, 1.0006, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring: ease;
+    --spring-time: 1ms;
+    --glide: ease;
+    --glide-time: 1ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Going from page to page glides, where the browser can. The bar stays where it is. */
+@view-transition {
+  navigation: auto;
+}
+
+/* Between pages, only what's in <main> moves: the old fades back where it is, and the new glides in.
+ * The old one is renamed as it leaves (Base.astro), so the two never pair and slide between scrolls. */
+main {
+  view-transition-name: page;
+  background: var(--bg);
+}
+
+/* The bar is named only while pages change, so it stays above them; a name at other times would keep
+ * its glass from blurring what's behind it. It's found by its attribute: the island has a .bar too. */
+:active-view-transition [data-bar] {
+  view-transition-name: bar;
+}
+
+/* The new page is a name only it has, which would be drawn last, over the bar. */
+::view-transition-group(bar) {
+  z-index: 1;
+}
+
+/* The old page is gone before the new one comes, so their titles never show at once. */
+::view-transition-old(page-out) {
+  animation: page-out 200ms ease-out both;
+}
+
+::view-transition-new(page) {
+  animation: page-in var(--glide-time) var(--glide) 160ms both;
+}
+
+/* A page that glided in has entered already: its sky comes up quickly (see the pages for the rest). */
+:root[data-arrived] .sky {
+  transition-duration: 400ms;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.985);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(18px);
+  }
+}
+
+/* Turning the sky: the page is one picture, and the new sky opens as a circle from the button. */
+:root[data-turning] main,
+:root[data-turning] [data-bar] {
+  view-transition-name: none;
+}
+
+:root[data-turning]::view-transition-old(root) {
+  animation: none;
+}
+
+:root[data-turning]::view-transition-new(root) {
+  animation: sky-turn 1100ms var(--glide) both;
+}
+
+@keyframes sky-turn {
+  from {
+    clip-path: circle(0 at var(--turn-x, 50%) var(--turn-y, 0));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--turn-x, 50%) var(--turn-y, 0));
+  }
+}
+
+/* A page that opens still, as the visitor chose before: what repeats by itself plays once, then rests.
+ * Pressing "Pause motion" stops each loop at the end of its round instead (motion.ts). */
+:root[data-still="opened"] *,
+:root[data-still="opened"] *::before,
+:root[data-still="opened"] *::after {
+  animation-iteration-count: 1 !important;
+}
+
+/* With less motion, nothing glides: what changes, changes at once. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* What repeats without end rests while its part of the page is out of view. */
+[data-away] *,
+[data-away] *::before,
+[data-away] *::after {
+  animation-play-state: paused !important;
+}
+
+/* What comes into view glides in, once. Only with scripts, and never with reduced motion. */
+.reveal [data-reveal] {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(28px) scale(0.985);
+}
+
+/* Only coming in glides. Going out is at once, so a part painted before reveal.ts ran never fades away. */
+.reveal [data-reveal][data-shown] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 900ms ease var(--delay, 0ms),
+    filter 900ms ease var(--delay, 0ms),
+    transform var(--glide-time) var(--glide) var(--delay, 0ms);
+}
+
+/* On paper, all of it shows, wherever the reader had scrolled to, without the bar over every page. */
+@media print {
+  .reveal [data-reveal] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+
+  [data-bar],
+  .skip {
+    display: none !important;
+  }
+}
+
+/* While the sky turns, colors change at once under the circle, not halfway through their fade. */
+:root[data-turning] :not([data-sky-switch], [data-sky-switch] *),
+:root[data-turning] :not([data-sky-switch])::before,
+:root[data-turning] :not([data-sky-switch])::after {
+  transition: none !important;
+}
+
+/* Beyond the page's ends, as when a phone pulls it past them, its edge's color shows; Safari tints its
+ * bar with it too. <main> carries the page's own color: Safari would take the body's for beyond. */
+html {
+  background: var(--overscroll);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 88px;
+}
+
+/* A page names its top part with data-page-top and that part's color as --page-top; once the part has
+ * gone by (edges.ts), or while a page change runs, the page's own color is beyond its ends. */
+:root {
+  --overscroll: var(--page-top, var(--bg));
+}
+
+:root[data-past-top] {
+  --overscroll: var(--bg);
+}
+
+:root:active-view-transition {
+  --overscroll: var(--bg);
+}
+
+/* On a computer, a page doesn't stretch past its ends: while it did, Safari 26 laid a band of color over
+ * the bar's buttons, cutting them in half. Phones keep the stretch; a sideways swipe still goes back. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: clip;
+  /* Only a word wider than its whole line breaks, as with very large text. */
+  overflow-wrap: break-word;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--text-glacier);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Hover only where there's a pointer: on a touch screen, it would stay on after a tap. */
+@media (hover: hover) {
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* A press shows in the element's own way (:active), not as a grey flash. */
+a,
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: rgb(146 131 255 / 0.45);
+  color: var(--fg);
+}
+
+/* Scroll bars that stay on screen, as Windows has them and macOS can be set to, are slim pills in the
+ * page's ink that light up in violet when touched. Bars that only show while scrolling stay the system's. */
+:root[data-bars="classic"]::-webkit-scrollbar,
+:root[data-bars="classic"] body ::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+  background: transparent;
+}
+
+:root[data-bars="classic"]::-webkit-scrollbar-thumb,
+:root[data-bars="classic"] body ::-webkit-scrollbar-thumb {
+  min-width: 44px;
+  min-height: 44px;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.28) padding-box;
+}
+
+:root[data-bars="classic"]::-webkit-scrollbar-thumb:hover,
+:root[data-bars="classic"] body ::-webkit-scrollbar-thumb:hover {
+  border-width: 3px;
+  background-color: rgb(146 131 255 / 0.75);
+}
+
+:root[data-bars="classic"]::-webkit-scrollbar-thumb:active,
+:root[data-bars="classic"] body ::-webkit-scrollbar-thumb:active {
+  border-width: 3px;
+  background-color: rgb(146 131 255);
+}
+
+/* The page's own bar runs on the page's color, not on the color beyond its ends; bars within the page
+ * let what's under them show. None is set on <body> itself: browsers would draw the page's bar by it. */
+:root[data-bars="classic"]::-webkit-scrollbar-track,
+:root[data-bars="classic"]::-webkit-scrollbar-corner {
+  background: var(--bg);
+}
+
+:root[data-bars="classic"] body ::-webkit-scrollbar-track,
+:root[data-bars="classic"] body ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox has no such pills: its bars, slim, take the same ink. Each scope of colors gives its own. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+  }
+
+  :root {
+    scrollbar-color: rgb(var(--ink) / 0.32) var(--bg);
+  }
+
+  .night,
+  .island {
+    scrollbar-color: rgb(var(--ink) / 0.32) transparent;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+p,
+li,
+summary,
+td,
+dd {
+  text-wrap: pretty;
+}
+
+/* A phrase that stays whole on its line: where a title breaks is chosen, not left to the width. */
+.sentence {
+  display: inline-block;
+}
+
+/* A line of its own, at every width: a title or an introduction breaks where its sense does. Where
+ * one line is too long for a phone, it folds into two even halves, not a word left alone. */
+.verse {
+  display: block;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+h3,
+h4 {
+  line-height: 1.15;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 300ms var(--spring);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* At least as far in as an iPhone's notch reaches when it's held sideways. */
+.wrap {
+  width: 100%;
+  max-width: var(--wide);
+  margin-inline: auto;
+  padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right));
+}
+
+/* Liquid glass: it floats over the sky, blurs and bends what's behind it, and has thickness. */
+.glass {
+  position: relative;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow: var(--rim), var(--glow), var(--drop);
+  border-radius: 32px;
+}
+
+/* A part that stays at night under a day sky keeps dark glass, so its light words still read. */
+:root[data-sky="day"] .glass.night {
+  background: var(--glass-fill), rgb(var(--sheet) / 0.94);
+  box-shadow: var(--rim), var(--glow), 0 24px 56px -30px rgb(20 23 38 / 0.35);
+}
+
+.button {
+  --lift: 0px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font: 600 1.0625rem/1 var(--font);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateY(var(--lift)) scale(1);
+  transition:
+    transform 520ms var(--spring),
+    box-shadow 520ms var(--glide),
+    background-color 300ms ease;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    text-decoration: none;
+    --lift: -2px;
+  }
+}
+
+.button:active {
+  transform: translateY(0) scale(0.95);
+  transition-duration: 120ms;
+}
+
+/* High-contrast modes drop backgrounds and shadows: an outline keeps the glass and the buttons.
+ * The aurora goes too, so the page is all in the reader's colors (its loop stops while unseen). */
+@media (forced-colors: active) {
+  .sky {
+    display: none;
+  }
+
+  .glass {
+    border: 1px solid CanvasText;
+  }
+
+  .button,
+  .skip {
+    border: 1px solid currentColor;
+  }
+}
+
+/* With Increase contrast, quieter text gets brighter, and the glass gets a clear edge. */
+@media (prefers-contrast: more) {
+  :root,
+  .night,
+  .island {
+    --fg-2: rgb(246 248 255 / 0.9);
+    --fg-3: rgb(246 248 255 / 0.8);
+    --rim: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+
+  :root[data-sky="day"] {
+    --fg-2: rgb(20 23 38 / 0.9);
+    --fg-3: rgb(20 23 38 / 0.82);
+    --rim: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(20 23 38 / 0.32);
+  }
+}
+
+/* The parts that stay at night under a day sky take their text color with them, and the page keeps
+ * its own focus color for rings drawn around them. */
+.night,
+.island {
+  color: var(--fg);
+}
+
+:root {
+  --page-focus: var(--focus);
+}
+
+/* With Reduce transparency, the glass turns solid, as Apple's own glass does. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  :root[data-sky="day"] .glass.night,
+  .button.quiet {
+    background: rgb(var(--solid));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.button svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+/* On phones, each button in a row takes the whole line, and its words may wrap rather than overflow. */
+@media (max-width: 520px) {
+  .actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+    padding-block: 14px;
+    line-height: 1.2;
+    text-wrap: balance;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+.button.go {
+  background: var(--sf-green);
+  color: var(--on-aurora);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35) inset,
+    0 14px 40px -12px rgb(26 255 155 / 0.55),
+    0 0 80px -20px rgb(26 255 155 / 0.45);
+}
+
+@media (hover: hover) {
+  .button.go:hover {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.45) inset,
+      0 18px 48px -12px rgb(26 255 155 / 0.7),
+      0 0 110px -18px rgb(26 255 155 / 0.6);
+  }
+}
+
+.button.quiet {
+  color: var(--fg);
+  background: var(--control);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--rim);
+}
+
+@media (hover: hover) {
+  .button.quiet:hover {
+    background: var(--control-hover);
+  }
+}
+
+/* By day a quiet button is white glass that stands a little off the page, not a grey patch. */
+:root[data-sky="day"] .button.quiet {
+  box-shadow: var(--rim), 0 8px 24px -14px rgb(44 52 110 / 0.35);
+}
+
+.section {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--section);
+}
+
+/* The aurora's light, spilling into a section from where it is. Each section says where. */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: -12% 0;
+  z-index: -1;
+  background: var(--light, none);
+  pointer-events: none;
+}
+
+/* Past 1920px, the light stays by the words instead of drifting to the window's edges; its own edges
+ * fade, so it never ends in a line. */
+@media (min-width: 1921px) {
+  .section::before {
+    inset: -12% calc(50% - 960px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+
+.title {
+  font-size: clamp(2.5rem, 1.35rem + 3.4vw, 4.5rem);
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+/* On the narrowest phones, a little smaller, so a title's lines still hold their phrases. */
+@media (max-width: 359px) {
+  .title {
+    font-size: 2.2rem;
+  }
+}
+
+.intro {
+  max-width: 44rem;
+  margin-top: 28px;
+  color: var(--fg-2);
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.intro strong,
+.body strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.body {
+  color: var(--fg-2);
+}
+
+.body p + p {
+  margin-top: 1em;
+}
+
+.path {
+  color: var(--text-glacier);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}

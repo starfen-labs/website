@@ -1,0 +1,167 @@
+---
+import "./AgentIsland.css";
+import { MEASURED, STEPS, UNMEASURED, box, face, layout, measurable, tallest } from "../scripts/island";
+
+// Without scripts, and until its script runs, the island shows its first step, each pill at its own width.
+const step = STEPS[0];
+const place = layout(step, UNMEASURED);
+---
+
+<div class="island" style={`--tallest:${tallest(UNMEASURED)}`} aria-hidden="true" data-nosnippet>
+  <svg class="goo" width="0" height="0"><filter id="island-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"></feGaussianBlur><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11" result="goo"></feColorMatrix><feComposite in="SourceGraphic" in2="goo" operator="atop"></feComposite></filter></svg>
+  <div class="blobs"><div class="blob" style={box(place.main)}></div><div class="blob tucked" style={box(place.side)}></div></div>
+  <div class={`face tone-${step.main.tone}`} style={box(place.main)} set:html={face(step.main, { wide: place.main.w })} />
+  <div class="face side tone-green tucked" style={box(place.side)}></div>
+  <div class="ruler" set:html={MEASURED.map(measurable).join("")} />
+</div>
+
+<script>
+  import { isStill, onMotion } from "../scripts/motion";
+  import { ROOM, STEPS, UNMEASURED, box, face, grownSoFar, identity, layout, same, sized, tallest } from "../scripts/island";
+  import type { FaceOptions, Measured, Pill, Place } from "../scripts/island";
+
+  const island = document.querySelector<HTMLElement>(".island");
+  if (island) play(island);
+
+  /** Plays the steps, one after another, while the island is in view and the page is seen. */
+  function play(island: HTMLElement) {
+    const [mainBlob, sideBlob] = island.querySelectorAll<HTMLElement>(".blobs > .blob");
+    const [mainFace, sideFace] = island.querySelectorAll<HTMLElement>(":scope > .face");
+    const ruler = island.querySelector<HTMLElement>(".ruler")!;
+
+    let index = 0;
+    let gone: number | null = null;
+    let still = isStill();
+    let ready = false;
+    let measured: Measured = UNMEASURED;
+
+    // What each face shows: the words of the step before as they leave, and those of this step. A pill
+    // that isn't the one before is made afresh, so it comes in; the same one stays.
+    type Words = { id: string; el: HTMLElement };
+    const first = mainFace.firstElementChild as HTMLElement | null;
+    const faceWords = new Map<HTMLElement, { leaving?: Words; current?: Words }>([
+      [mainFace, first ? { current: { id: identity(STEPS[0].main), el: first } } : {}],
+      [sideFace, {}],
+    ]);
+    const made = document.createElement("template");
+    const make = (html: string) => {
+      made.innerHTML = html;
+      return made.content.firstElementChild as HTMLElement;
+    };
+
+    function show(at: HTMLElement, leaving: { pill: Pill; size: Place } | undefined, pill: Pill | undefined, options: FaceOptions) {
+      const words = faceWords.get(at)!;
+      if (words.leaving && words.leaving.id !== (leaving && identity(leaving.pill))) {
+        words.leaving.el.remove();
+        words.leaving = undefined;
+      }
+      if (words.current && words.current.id !== (pill && identity(pill))) {
+        words.current.el.remove();
+        words.current = undefined;
+      }
+      if (leaving) {
+        if (words.leaving) words.leaving.el.style.cssText = sized(leaving.pill, { leaving: leaving.size });
+        else {
+          words.leaving = { id: identity(leaving.pill), el: make(face(leaving.pill, { leaving: leaving.size })) };
+          at.prepend(words.leaving.el);
+        }
+      }
+      if (pill) {
+        if (words.current) words.current.el.style.cssText = sized(pill, options);
+        else {
+          words.current = { id: identity(pill), el: make(face(pill, options)) };
+          at.append(words.current.el);
+        }
+      }
+    }
+
+    function render() {
+      const step = STEPS[index];
+      const place = layout(step, measured);
+      const before = gone === null ? undefined : STEPS[gone];
+      const was = before && layout(before, measured);
+      island.className = `island${still ? " still" : ""}`;
+      island.style.setProperty("--tallest", tallest(measured));
+      mainBlob.style.cssText = box(place.main);
+      sideBlob.className = `blob${step.side ? "" : " tucked"}`;
+      sideBlob.style.cssText = box(place.side);
+      mainFace.className = `face tone-${step.main.tone}`;
+      mainFace.style.cssText = box(place.main);
+      const mainLeaving = was && !same(before.main, step.main) ? { pill: before.main, size: was.main } : undefined;
+      show(mainFace, mainLeaving, step.main, { wide: place.main.w });
+      sideFace.className = `face side tone-${step.side?.tone ?? "green"}${step.side ? "" : " tucked"}`;
+      sideFace.style.cssText = box(place.side);
+      const sideLeaving = was && before.side && !same(before.side, step.side) ? { pill: before.side, size: was.side } : undefined;
+      show(sideFace, sideLeaving, step.side, { wide: place.side.w, from: grownSoFar(index, step.side?.who) });
+    }
+
+    // Measured again as any of them changes: the island's type follows the window's height too.
+    const measure = () => {
+      const em = parseFloat(getComputedStyle(ruler).fontSize);
+      const pills: Measured["pills"] = {};
+      for (const one of ruler.children) {
+        const el = one as HTMLElement;
+        const w = Math.ceil((el.offsetWidth / em) * 10) / 10 + 0.3;
+        pills[el.dataset.key ?? ""] = { w, h: el.getBoundingClientRect().height / em + ROOM };
+      }
+      measured = { pills, room: island.clientWidth / em };
+      render();
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) index = 4;
+    measure();
+    const watch = new ResizeObserver(measure);
+    for (const one of [island, ...ruler.children]) watch.observe(one);
+
+    // A resized window changes the island's type at once; its shapes follow at once too, or they'd cut the words.
+    let type = getComputedStyle(island).fontSize;
+    let settle = 0;
+    window.addEventListener("resize", () => {
+      const now = getComputedStyle(island).fontSize;
+      if (now === type) return;
+      type = now;
+      island.dataset.resizing = "";
+      clearTimeout(settle);
+      settle = window.setTimeout(() => delete island.dataset.resizing, 300);
+    });
+
+    // A step waits its hold, then the next comes, if the island is in view and the page is seen; if not,
+    // it waits once more. Pausing stops it; playing starts the step's whole hold again.
+    let inView = true;
+    let timer = 0;
+    let leave = 0;
+    new IntersectionObserver(([entry]) => (inView = entry.isIntersecting)).observe(island);
+    const advance = () => {
+      gone = index;
+      index = (index + 1) % STEPS.length;
+      render();
+      clearTimeout(leave);
+      leave = window.setTimeout(() => {
+        gone = null;
+        render();
+      }, 260);
+    };
+    const run = () => {
+      clearTimeout(timer);
+      if (still || !ready) return;
+      timer = window.setTimeout(() => {
+        if (inView && !document.hidden) advance();
+        run();
+      }, STEPS[index].hold);
+    };
+    onMotion(() => {
+      if (isStill() === still) return;
+      still = !still;
+      render();
+      run();
+    });
+
+    // The steps start once the island has finished coming in with the rest of the hero.
+    const entering = island.closest(".island-slot")?.getAnimations() ?? [];
+    Promise.all(entering.map((entrance) => entrance.finished))
+      .catch(() => undefined)
+      .then(() => {
+        ready = true;
+        run();
+      });
+  }
+</script>

@@ -1,0 +1,27 @@
+---
+/** The Starfen mark, as the brand's master files draw it, never recolored; `ink` takes its one-color mark by day. */
+interface Props {
+  size?: number;
+  class?: string;
+  /** Unique on the page, for the gradient. */
+  id?: string;
+  ink?: boolean;
+}
+const { size = 28, class: className, id = "mark", ink = false } = Astro.props;
+---
+
+<svg class:list={[className, { ink }]} viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8E9ACD"></stop>
+      <stop offset="100%" stop-color="#A3C8B3"></stop>
+    </linearGradient>
+  </defs>
+  <path d="M84 15 H39 Q14 15 14 40 V46 H47Z M16 85 H61 Q86 85 86 60 V54 H53Z" fill={`url(#${id})`}></path>
+</svg>
+
+<style>
+  :global(:root[data-sky="day"]) .ink path {
+    fill: #292c35;
+  }
+</style>

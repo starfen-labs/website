@@ -1,0 +1,139 @@
+---
+/** The page's own switch for what moves by itself: the aurora, the island, and what repeats.
+ * There's none with the system's setting for less motion, as everything keeps still then anyway. */
+interface Props {
+  /** A round glass button with only an icon, or a quiet one with words. */
+  look?: "icon" | "words";
+}
+const { look = "icon" } = Astro.props;
+---
+
+<button class={`motion ${look}`} type="button" data-motion>
+  <svg class="pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" /><rect x="8.5" y="2" width="3" height="10" rx="1" /></svg>
+  <svg class="play" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.6v8.8a.8.8 0 0 0 1.2.7l7-4.4a.8.8 0 0 0 0-1.4l-7-4.4A.8.8 0 0 0 4 2.6Z" /></svg>
+  <span class:list={[{ "visually-hidden": look === "icon" }]} data-label>Pause motion</span>
+</button>
+
+<script>
+  import { setStill } from "../scripts/motion";
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-motion]");
+  const paint = () => {
+    const still = document.documentElement.hasAttribute("data-still");
+    for (const button of buttons) {
+      const label = button.querySelector("[data-label]");
+      if (label) label.textContent = still ? "Play motion" : "Pause motion";
+    }
+  };
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      setStill(!document.documentElement.hasAttribute("data-still"));
+      paint();
+    });
+  }
+  paint();
+
+  // Back from the browser's page cache, or changed in another tab: it follows what's remembered.
+  const follow = () => {
+    let still = false;
+    try {
+      still = Boolean(localStorage.getItem("starfen:still"));
+    } catch {
+      return;
+    }
+    if (still !== document.documentElement.hasAttribute("data-still")) setStill(still);
+    paint();
+  };
+  addEventListener("pageshow", (event) => event.persisted && follow());
+  addEventListener("storage", (event) => event.key === "starfen:still" && follow());
+</script>
+
+<style>
+  .motion {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    color: var(--fg-2);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .motion svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  /* Paused or not, from the first paint (Base.astro). */
+  .play,
+  :global(:root[data-still]) .pause {
+    display: none;
+  }
+
+  :global(:root[data-still]) .play {
+    display: block;
+  }
+
+  .icon {
+    flex: none;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: var(--fg);
+    background: var(--control);
+    box-shadow: var(--rim);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    transition:
+      background 300ms ease,
+      color 300ms ease,
+      transform var(--spring-time) var(--spring);
+  }
+
+  @media (hover: hover) {
+    .icon:hover {
+      background: var(--control-hover);
+      color: var(--fg);
+    }
+  }
+
+  .icon:active {
+    transform: scale(0.9);
+  }
+
+  .words {
+    padding: 0;
+    background: none;
+    font-size: 0.875rem;
+    transition: color 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .words:hover {
+      color: var(--fg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .icon {
+      background: rgb(var(--solid));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* High-contrast modes drop backgrounds and shadows: an outline keeps the round button. */
+  @media (forced-colors: active) {
+    .icon {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

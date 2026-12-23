@@ -1,0 +1,1719 @@
+---
+import { execSync } from "node:child_process";
+import Base from "../layouts/Base.astro";
+import GitHub from "../components/GitHub.astro";
+import Constellation from "../components/Constellation.astro";
+import ApartTogether from "../components/ApartTogether.astro";
+
+const title = "What is an Open Agent Environment (OAE)? | Starfen";
+const description =
+  "An Open Agent Environment (OAE) runs independent AI agents on a computer you control, next to your files, reachable from any device.";
+const definition =
+  "An Open Agent Environment (OAE) is software that gives independent AI agents a place to live and work, on a computer you control.";
+
+// When this page last changed, by git; outside a clone of the repository, the day it's built.
+const modified = (() => {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const day = execSync("git log -1 --format=%cs -- src/pages/open-agent-environment.astro", {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : today;
+  } catch {
+    return today;
+  }
+})();
+
+const shownDate = new Date(`${modified}T00:00:00Z`).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+// Names stay whole on a line in running text: their spaces don't break. Headings choose their own breaks.
+const names = [
+  "Open Agent Environment",
+  "Personal Agent",
+  "Working Agents",
+  "Claude Code",
+  "Claude API",
+  "ChatGPT plan",
+  "MIT License",
+  "Starfen Labs",
+  "Responses API",
+  "Agent Skills",
+];
+const keep = (text: string) => names.reduce((all, name) => all.replaceAll(name, name.replaceAll(" ", "\u00a0")), text);
+
+// Each glyph is drawn on a 24px grid, in one stroke of its tone.
+const glyphs: Record<string, string> = {
+  parts: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  reach: '<rect x="7" y="3.5" width="10" height="17" rx="2.5"/><path d="M10.5 6.5h3"/>',
+  open: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2"/>',
+  rings: '<circle cx="9" cy="12" r="5.25"/><circle cx="15" cy="12" r="5.25"/>',
+  apart: '<circle cx="6" cy="16.5" r="2.75"/><circle cx="12" cy="6.5" r="2.75"/><circle cx="18" cy="16.5" r="2.75"/>',
+  client: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 9.5h17"/>',
+  model: '<path d="M12 3.5c.7 4.6 3.4 7.3 8 8-4.6.7-7.3 3.4-8 8-.7-4.6-3.4-7.3-8-8 4.6-.7 7.3-3.4 8-8z"/>',
+  folder: '<path d="M3.5 8A2.5 2.5 0 0 1 6 5.5h3.6l2 2.2H18a2.5 2.5 0 0 1 2.5 2.5V16a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 16z"/>',
+  key: '<circle cx="8" cy="12" r="3.75"/><path d="M11.75 12h8.75M17.5 12v3M20.5 12v2.25"/>',
+  few: '<path d="M4 8h16M4 16h16"/><circle class="knob" cx="9" cy="8" r="2.25"/><circle class="knob" cx="15" cy="16" r="2.25"/>',
+  done: '<circle cx="12" cy="12" r="8.25"/><path d="M8.5 12.25l2.4 2.4 4.6-4.9"/>',
+};
+
+const facts = [
+  { tone: "green", glyph: "parts", parts: ["Files, models, skills, services,", "and computers of their own"] },
+  { tone: "glacier", glyph: "reach", parts: ["Every agent in reach,", "from any device"] },
+  { tone: "violet", glyph: "open", parts: ["Open standards:", "no agent and no model locked in"] },
+];
+
+const contents = [
+  { href: "#differs", label: "How it differs" },
+  { href: "#why", label: "Why" },
+  { href: "#open", label: "What makes it open" },
+  { href: "#starfen", label: "Starfen" },
+  { href: "#questions", label: "Questions" },
+];
+
+// The three at a glance. The rows are the same in each, so what differs stands out.
+const three = [
+  {
+    short: "IDE",
+    long: "Integrated development\u00a0environment",
+    line: [["You write the code."], ["The app helps."]],
+    rows: [["You, with\u00a0suggestions"], ["Code"], ["Your computer"]],
+  },
+  {
+    short: "ADE",
+    long: "Agentic development\u00a0environment",
+    line: [["Agents write the code."], ["You review it."]],
+    rows: [["Coding agents,", "while you review"], ["Code"], ["Its own app or cloud"]],
+  },
+  {
+    short: "OAE",
+    long: "Open Agent Environment",
+    line: [["Agents live", "on your computer."], ["You reach them anywhere."]],
+    rows: [["Coding agents,", "and your Personal Agent"], ["Code, and more"], ["Any device"]],
+  },
+];
+const asks = ["Who works", "On what", "From where"];
+
+// Each cell in phrases, so a line breaks between them, on a phone as in a column.
+const kinds = [
+  { kind: "Agent framework", gives: ["Code to build an agent"], you: ["Write and run", "the agent yourself"] },
+  { kind: "Model provider", gives: ["Intelligence,", "behind an API"], you: ["Send prompts,", "and pay per use"] },
+  { kind: "Orchestrator", gives: ["One agent", "that directs the others"], you: ["Go through it", "for everything"] },
+  {
+    kind: "Sandbox",
+    gives: ["A clean computer for one job,", "apart from your files"],
+    you: ["Run an agent’s code in it,", "then throw it away"],
+  },
+  {
+    kind: "Open Agent Environment",
+    gives: ["A place where agents run,", "next to your files and tools"],
+    you: ["Use the agents and models", "you choose,", "from any device"],
+  },
+];
+
+// The eight principles, by what they keep: a plain title and line, with the principle's own name under it.
+// A name's hyphens don't break (U+2011), so one that wraps does so between its words.
+const groups = [
+  {
+    title: "Agents stay independent",
+    items: [
+      {
+        title: "No new protocols",
+        said: [["Responses API, WebDAV, MCP,", "and Agent Skills."], ["A client needs only a key."]],
+        name: ["Open standards", "over proprietary protocols"],
+        tone: "glacier",
+        glyph: "rings",
+      },
+      {
+        title: "No agent in charge",
+        said: [["Each agent works on its own."], ["The Personal Agent hands off work", "only if you allow it."]],
+        name: ["Independent agents", "over mandatory orchestration"],
+        tone: "pink",
+        glyph: "apart",
+      },
+      {
+        title: "Any client",
+        said: [["An SDK, a script,", "a browser, or an app."]],
+        name: ["Server and client", "independence"],
+        tone: "green",
+        glyph: "client",
+      },
+      {
+        title: "Any model",
+        said: [["From a plan you already pay for", "to models you run yourself."]],
+        name: ["Model and runtime", "interoperability"],
+        tone: "violet",
+        glyph: "model",
+      },
+    ],
+  },
+  {
+    title: "You stay in charge",
+    items: [
+      {
+        title: "On your computer",
+        said: [["Your files stay where they are."], ["The agents work next to them."]],
+        name: ["Local-first,", "self-hostable deployment"],
+        tone: "glacier",
+        glyph: "folder",
+      },
+      {
+        title: "A key for each device",
+        said: [["Each key does only what you allow."], ["Agents ask before doing more."]],
+        name: ["Explicit security boundaries", "and capability permissions"],
+        tone: "ember",
+        glyph: "key",
+      },
+      {
+        title: "Few moving parts",
+        said: [["Few settings, good defaults,", "so it keeps working as agents change."]],
+        name: ["Simplicity", "over premature abstraction"],
+        tone: "violet",
+        glyph: "few",
+      },
+      {
+        title: "Working today",
+        said: [["On a real computer, with real agents."], ["The rest is on the roadmap."]],
+        name: ["Working software", "over unnecessary infrastructure"],
+        tone: "green",
+        glyph: "done",
+      },
+    ],
+  },
+];
+
+// The two kinds of agents, one sentence a line; within one, a line breaks only between phrases.
+const duo = [
+  {
+    name: "Personal Agent",
+    tone: "violet",
+    said: [["Comes with Starfen."], ["Remembers what matters to you", "and plans ahead."], ["Has computers of its own."]],
+  },
+  {
+    name: "Working Agents",
+    tone: "green",
+    said: [["The ones you already use:", "Claude Code, Codex,", "and OpenCode,", "with more to come."]],
+  },
+];
+
+const questions = [
+  {
+    q: ["Is an", "Open Agent Environment", "the same as", "an agent framework?"],
+    a: "No. A framework is code for building an agent. An environment is where agents that already exist run and work, whoever built them.",
+  },
+  {
+    q: ["Is an Open Agent Environment", "an IDE, or an agentic", "development environment?"],
+    a: "No. In an IDE, you write the code. In an ADE, coding agents write it in one app while you review. An OAE is where agents live on your computer, in reach from any device.",
+  },
+  {
+    q: ["Does it need", "a particular model?"],
+    a: "No. In Starfen, the Personal Agent thinks with your ChatGPT plan, the Claude API, or models you run yourself, and when one can’t answer, the next one in your list takes over.",
+  },
+  {
+    q: ["Can I keep using", "the agents I have?"],
+    a: "Yes, if they’re Claude Code, Codex, or OpenCode, and more are planned. Starfen runs them as they are, with their own tools and logins, and shows you what each one is doing.",
+  },
+  {
+    q: ["Where does it run?"],
+    a: "On your own computer. Starfen has been tried on macOS so far, and running it on a Linux server is on the roadmap.",
+  },
+  {
+    q: ["Can I reach it", "from my phone?"],
+    a: "Yes. Your phone gets a key of its own, and reaches Starfen through Tailscale, over HTTPS, once you switch it on.",
+  },
+  {
+    q: ["Is Starfen open source?"],
+    a: "Yes, under the MIT License. The code is on GitHub, at starfen-labs/starfen.",
+    link: "starfen-labs/starfen",
+  },
+];
+// An answer's link, kept on one line with the word before it.
+const answer = ({ a, link }: { a: string; link?: string }) => {
+  if (!link) return { before: keep(a), link: "", after: "" };
+  const [before, after] = a.split(link);
+  return { before: keep(before).replace(/ $/, "\u00a0"), link, after };
+};
+
+const repository = "https://github.com/starfen-labs/starfen";
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const graph = [
+  {
+    "@type": "DefinedTerm",
+    "@id": `${url}#term`,
+    name: "Open Agent Environment",
+    alternateName: "OAE",
+    description: definition,
+    url,
+  },
+  {
+    "@type": "TechArticle",
+    "@id": `${url}#article`,
+    headline: "What is an Open Agent Environment (OAE)?",
+    description,
+    about: { "@id": `${url}#term` },
+    author: { "@id": new URL("/#organization", Astro.site).href },
+    publisher: { "@id": new URL("/#organization", Astro.site).href },
+    datePublished: "2026-12-23",
+    dateModified: modified,
+    mainEntityOfPage: url,
+    image: new URL("/og.jpg", Astro.site).href,
+    inLanguage: "en",
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Starfen", item: new URL("/", Astro.site).href },
+      { "@type": "ListItem", position: 2, name: "Open Agent Environment", item: url },
+    ],
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: questions.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q.join(" "),
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  },
+];
+---
+
+<Base title={title} description={description} graph={graph} type="article">
+  <article class="article">
+    <header class="head" data-page-top>
+      <canvas class="sky" data-sky="40" data-low="0.7" aria-hidden="true"></canvas>
+      <div class="horizon" data-horizon aria-hidden="true"></div>
+      <div class="wrap head-in">
+        <div class="head-text">
+          <div class="head-meta">
+            <nav class="crumbs" aria-label="Breadcrumb">
+              <a href="/">Starfen</a>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">Open Agent Environment</span>
+            </nav>
+            <p class="updated">Updated <time datetime={modified}>{shownDate}</time></p>
+          </div>
+          <h1>
+            <span class="sentence">What is an</span>{" "}
+            <span class="sentence">Open Agent</span>{" "}
+            <span class="sentence">Environment (OAE)?</span>
+          </h1>
+          <p class="lead">
+            <span class="lead-line"><span class="sentence">An <dfn>Open&nbsp;Agent&nbsp;Environment (OAE)</dfn></span>{" "}<span class="sentence">is software</span></span>{" "}
+            <span class="lead-line"><span class="sentence">that gives</span>{" "}<span class="sentence">independent AI agents</span></span>{" "}
+            <span class="lead-line"><span class="sentence">a place to live and work,</span></span>{" "}
+            <span class="lead-line"><span class="sentence">on a computer you control.</span></span>
+          </p>
+          <ul class="facts">
+            {
+              facts.map(({ tone, glyph, parts }, n) => (
+                <li class={`tone-${tone}`} style={`--n: ${n}`}>
+                  <span class="lamp" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" set:html={glyphs[glyph]} />
+                  </span>
+                  <span>
+                    {parts.map((part) => (
+                      <>
+                        <span class="sentence">{part}</span>{" "}
+                      </>
+                    ))}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="head-picture"><Constellation /></div>
+        <nav class="contents" aria-labelledby="contents-title" data-contents>
+          <p class="contents-title" id="contents-title">On this page</p>
+          <ul>
+            {
+              contents.map(({ href, label }) => (
+                <li>
+                  <a class="glass" href={href}>
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap narrow prose">
+      <section class="lit" id="differs" aria-labelledby="differs-title">
+        <h2 id="differs-title">
+          <span class="sentence">Open Agent Environment</span>{" "}
+          <span class="sentence">vs.</span>{" "}
+          <span class="sentence">IDEs, ADEs,</span>{" "}
+          <span class="sentence">and agent frameworks</span>
+        </h2>
+        <ul class="three">
+          {
+            three.map(({ short, long, line, rows }) => (
+              <li class={`glass${short === "OAE" ? " ours" : ""}`}>
+                <h3>
+                  <span class="short">{short}</span>{" "}
+                  <span class="long">{long}</span>
+                </h3>
+                <p class="line">
+                  {line.map((parts) => (
+                    <>
+                      <span class="said">
+                        {parts.map((part) => (
+                          <>
+                            <span class="sentence">{part}</span>{" "}
+                          </>
+                        ))}
+                      </span>{" "}
+                    </>
+                  ))}
+                </p>
+                <dl>
+                  {rows.map((row, at) => (
+                    <div>
+                      <dt>{asks[at]}</dt>
+                      <dd>
+                        {row.map((part) => (
+                          <>
+                            <span class="sentence">{keep(part)}</span>{" "}
+                          </>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))
+          }
+        </ul>
+        <h3 class="answer">
+          <span class="sentence"><span class="sentence">Not a framework,</span>{" "}<span class="sentence">a model provider,</span></span>{" "}
+          <span class="sentence"><span class="sentence">an orchestrator,</span>{" "}<span class="sentence">or a sandbox.</span></span>
+        </h3>
+        <div class="glass table-wrap" tabindex="0" role="region" data-scrolls aria-label="How an Open Agent Environment differs">
+          {/* The roles keep it a table for screen readers on phones, where its rows are laid out as blocks. */}
+          <table role="table">
+            <caption class="visually-hidden">How an Open Agent Environment differs from other AI software</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Kind of software</th>
+                <th scope="col" role="columnheader">What it gives</th>
+                <th scope="col" role="columnheader">What you do with it</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {
+                kinds.map(({ kind, gives, you }) => (
+                  <tr class={kind === "Open Agent Environment" ? "ours" : ""} role="row">
+                    <th scope="row" role="rowheader">{keep(kind)}</th>
+                    <td role="cell" class="gives">
+                      {gives.map((part) => (
+                        <>
+                          <span class="sentence">{keep(part)}</span>{" "}
+                        </>
+                      ))}
+                    </td>
+                    <td role="cell" class="you">
+                      {you.map((part) => (
+                        <>
+                          <span class="sentence">{keep(part)}</span>{" "}
+                        </>
+                      ))}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="why" aria-labelledby="why-title">
+        <h2 id="why-title">
+          <span class="sentence">Why agents need</span>{" "}
+          <span class="sentence">an environment</span>
+        </h2>
+        <ApartTogether />
+      </section>
+
+      <section class="lit" id="open" aria-labelledby="open-title">
+        <h2 id="open-title">
+          <span class="sentence">What makes an</span>{" "}
+          <span class="sentence">environment open</span>
+        </h2>
+        <p class="said-lead">
+          <span class="said"><span class="sentence">Eight principles.</span></span>{" "}
+          <span class="said">
+            <span class="sentence">Four keep agents independent,</span>{" "}
+            <span class="sentence">four keep you in charge.</span>
+          </span>
+        </p>
+        {
+          groups.map(({ title, items }) => (
+            <>
+              <h3 class="group">{title}</h3>
+              <ul class="principles">
+                {items.map(({ title, said, name, tone, glyph }) => (
+                  <li class={`glass tone-${tone}`}>
+                    <span class="lamp" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" set:html={glyphs[glyph]} />
+                    </span>
+                    <h4>{title}</h4>
+                    <p>
+                      {said.map((parts) => (
+                        <>
+                          <span class="said">
+                            {parts.map((part) => (
+                              <>
+                                <span class="sentence">{keep(part)}</span>{" "}
+                              </>
+                            ))}
+                          </span>{" "}
+                        </>
+                      ))}
+                    </p>
+                    <p class="formal">
+                      {name.map((part) => (
+                        <>
+                          <span class="sentence">{part}</span>{" "}
+                        </>
+                      ))}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))
+        }
+      </section>
+
+      <section id="starfen" aria-labelledby="starfen-title">
+        <h2 id="starfen-title">
+          <span class="sentence">Starfen is an</span>{" "}
+          <span class="sentence">Open Agent Environment</span>
+        </h2>
+        <p class="said-lead">
+          <span class="said"><span class="sentence">Open source, by Starfen&nbsp;Labs.</span></span>{" "}
+          <span class="said">
+            <span class="sentence">It runs on your computer</span>{" "}
+            <span class="sentence">and holds two kinds of agents.</span>
+          </span>
+        </p>
+        <ul class="duo">
+          {
+            duo.map(({ name, tone, said }) => (
+              <li class={`glass tone-${tone}`}>
+                <span class="orb" aria-hidden="true" />
+                <h3>{name}</h3>
+                <p>
+                  {said.map((parts) => (
+                    <>
+                      <span class="said">
+                        {parts.map((part) => (
+                          <>
+                            <span class="sentence">{keep(part)}</span>{" "}
+                          </>
+                        ))}
+                      </span>{" "}
+                    </>
+                  ))}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>
+            <span class="said">
+              <span class="sentence">Early development:</span>{" "}
+              <span class="sentence">it runs from source,</span>{" "}
+              <span class="sentence">and has been tried on macOS.</span>
+            </span>{" "}
+            <span class="said">
+              <span class="sentence">Next: a Mac app</span>{" "}
+              <span class="sentence">and Homebrew.</span>
+            </span>
+          </span>
+        </p>
+      </section>
+
+      <section class="lit" id="questions" aria-labelledby="questions-title">
+        <h2 id="questions-title">
+          <span class="sentence">Questions about</span>{" "}
+          <span class="sentence">Open Agent Environments</span>
+        </h2>
+        <div class="faq">
+          {
+            questions.map((question) => {
+              const { before, link, after } = answer(question);
+              return (
+                <details class="glass">
+                  <summary>
+                    <span>
+                      {question.q.map((part) => (
+                        <>
+                          <span class="sentence">{part}</span>{" "}
+                        </>
+                      ))}
+                    </span>
+                  </summary>
+                  <p>
+                    {before}
+                    {link && <a href={repository}>{link}</a>}
+                    {after}
+                  </p>
+                </details>
+              );
+            })
+          }
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <section class="band" aria-labelledby="band-title">
+    <canvas class="sky" data-sky="150" data-low="0.62" aria-hidden="true"></canvas>
+    <div class="wrap band-in">
+      <h2 class="band-title" id="band-title">
+        <span class="sentence">Give your agents</span>{" "}
+        <span class="sentence">a place to live.</span>
+      </h2>
+      <div class="actions">
+        <a class="button go" href={repository}><GitHub /> View on GitHub</a>{" "}
+        <a class="button quiet" href="/#try">Try Starfen</a>
+      </div>
+    </div>
+    <div class="horizon" data-horizon aria-hidden="true"></div>
+  </section>
+</Base>
+
+<style>
+  /* The sky's color at its top, beyond the page's top (global.css). */
+  :global(:root) {
+    --page-top: #120d1b;
+  }
+
+  :global(:root[data-sky="day"]) {
+    --page-top: #d1d0f9;
+  }
+
+  .head {
+    position: relative;
+    padding: calc(132px + env(safe-area-inset-top)) 0 clamp(56px, 7vw, 88px);
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(70% 70% at 30% 0%, rgb(146 131 255 / 0.16), transparent 70%);
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+  }
+
+  /* The home page's aurora, dimmer, easing out above the words, so it never ends in a band of light. */
+  .head .sky {
+    --fade: #000 28%, rgb(0 0 0 / 0.9) 36.8%, rgb(0 0 0 / 0.65) 45.6%, rgb(0 0 0 / 0.35) 54.4%,
+      rgb(0 0 0 / 0.1) 63.2%, transparent 72%;
+    -webkit-mask-image: linear-gradient(to bottom, var(--fade));
+    mask-image: linear-gradient(to bottom, var(--fade));
+  }
+
+  .head .sky[data-lit] {
+    opacity: 0.8;
+  }
+
+  .horizon {
+    position: absolute;
+    inset: auto 0 0;
+  }
+
+  .narrow {
+    max-width: calc(46rem + 2 * var(--pad));
+  }
+
+  /* Until both fit side by side, the words come first, then the picture, then what's on the page. */
+  .head-in {
+    display: grid;
+    grid-template-areas: "text" "picture" "contents";
+    max-width: calc(46rem + 2 * var(--pad));
+  }
+
+  .head-text {
+    grid-area: text;
+  }
+
+  .head-picture {
+    grid-area: picture;
+    width: min(100%, 32.5rem);
+    margin: clamp(28px, 6vw, 48px) auto 0;
+  }
+
+  .contents {
+    grid-area: contents;
+    min-width: 0;
+    margin-top: clamp(28px, 6vw, 40px);
+  }
+
+  .head-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+  }
+
+  .crumbs {
+    display: flex;
+    gap: 10px;
+    color: var(--fg-3);
+    font-size: 0.9375rem;
+  }
+
+  .updated {
+    margin: 0;
+    color: var(--fg-3);
+    font-size: 0.9375rem;
+  }
+
+  .crumbs a {
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .crumbs a:hover {
+      color: var(--fg);
+    }
+  }
+
+  /* Its widest phrase, "Environment (OAE)?", is 8.35em: on phones, it fills the line and no more. */
+  h1 {
+    margin-top: 20px;
+    font-size: min(4.5rem, 10.2vw);
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+  }
+
+  /* On phones, its phrases flow: "An Open Agent Environment (OAE) / is software that gives independent
+   * AI agents / ...". From 600px, each line of the definition is a line of its own. */
+  .lead {
+    margin-top: 26px;
+    color: var(--fg);
+    font-size: clamp(1rem, 4.6vw, 1.1875rem);
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+  }
+
+  dfn {
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  @media (min-width: 600px) {
+    .lead {
+      font-size: 1.3125rem;
+    }
+
+    .lead-line {
+      display: block;
+    }
+  }
+
+  .facts {
+    display: grid;
+    gap: 12px;
+    margin: 30px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    color: var(--fg-2);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .facts .lamp {
+    width: 30px;
+    height: 30px;
+    margin-top: -3px;
+    border-radius: 10px;
+  }
+
+  .facts .lamp svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* The facts glide in after the words, a moment apart, and each lamp lights as it lands. */
+  :global(.reveal) .facts li {
+    animation: fact-in 1s var(--glide) both;
+    animation-delay: calc(420ms + var(--n) * 90ms);
+  }
+
+  :global(.reveal) .facts .lamp {
+    animation: lamp-on 900ms ease both;
+    animation-delay: calc(900ms + var(--n) * 90ms);
+  }
+
+  :global(.reveal) .contents {
+    animation: fact-in 1s var(--glide) both;
+    animation-delay: 690ms;
+  }
+
+  /* After a page change, the whole page has glided in already. */
+  :global([data-arrived]) :is(.facts li, .facts .lamp, .contents) {
+    animation: none;
+  }
+
+  @keyframes fact-in {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(16px);
+    }
+  }
+
+  @keyframes lamp-on {
+    from {
+      color: var(--fg-3);
+      background-color: rgb(var(--ink) / 0.05);
+      box-shadow: inset 0 0 0 1px var(--edge);
+    }
+  }
+
+  .contents-title {
+    color: var(--fg-3);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .contents ul {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 4px 0 6px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .contents ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .contents li {
+    flex: none;
+  }
+
+  .contents a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 999px;
+    box-shadow: var(--rim);
+    color: var(--fg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      transform 520ms var(--spring),
+      background-color 300ms ease;
+  }
+
+  @media (hover: hover) {
+    .contents a:hover {
+      background: rgb(var(--ink) / 0.12);
+      transform: translateY(-2px);
+    }
+  }
+
+  /* With Reduce transparency, a chip stays solid under the pointer and only rises. */
+  @media (hover: hover) and (prefers-reduced-transparency: reduce) {
+    .contents a:hover {
+      background: rgb(var(--solid));
+    }
+  }
+
+  .contents a:active {
+    transform: scale(0.95);
+    transition-duration: 120ms;
+  }
+
+  /* A row wider than its place scrolls, and fades out on the side that has more. */
+  .contents ul[data-more~="start"] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px);
+    mask-image: linear-gradient(90deg, transparent, #000 32px);
+  }
+
+  .contents ul[data-more~="end"] {
+    -webkit-mask-image: linear-gradient(270deg, transparent, #000 32px);
+    mask-image: linear-gradient(270deg, transparent, #000 32px);
+  }
+
+  .contents ul[data-more="start end"] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+
+  /* Beside the title, every chip shows: the row wraps, as a mouse can't swipe it. */
+  @media (min-width: 1100px) {
+    .contents ul {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+
+  /* Above the side-by-side width, the row runs to the screen's edges, as it scrolls under them. */
+  @media (max-width: 1099px) {
+    .contents ul {
+      margin-inline: calc(-1 * var(--pad));
+      padding-inline: var(--pad);
+      scroll-padding-inline: var(--pad);
+    }
+  }
+
+  /* Less sky above the words on phones, where it's a fifth of the screen. */
+  @media (max-width: 700px) {
+    .head {
+      padding-top: calc(100px + env(safe-area-inset-top));
+    }
+  }
+
+  /* Side by side: the words and their picture, in the width of the page. */
+  @media (min-width: 1100px) {
+    .head-in {
+      grid-template-columns: minmax(0, 600fr) minmax(0, 496fr);
+      grid-template-areas: "text picture" "contents picture";
+      grid-template-rows: auto 1fr;
+      column-gap: 40px;
+      max-width: var(--wide);
+    }
+
+    .head-picture {
+      align-self: center;
+      width: 100%;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(3.25rem, 4.8vw, 4.25rem);
+    }
+
+    h1 .sentence {
+      display: block;
+    }
+
+    .lead {
+      font-size: 1.4375rem;
+    }
+  }
+
+  .prose {
+    padding-bottom: clamp(56px, 7vw, 96px);
+  }
+
+  .prose section {
+    margin-top: clamp(64px, 8vw, 104px);
+  }
+
+  /* The aurora's light behind the glass, as on the home page. It spans the whole width, so it has no
+   * edges, and it's sized in pixels, so tall sections on phones don't stretch it. */
+  .lit {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .lit::before {
+    content: "";
+    position: absolute;
+    top: -80px;
+    bottom: -80px;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: var(--light);
+    pointer-events: none;
+  }
+
+  /* As on the home page: past 1920px, the light stays by the words, and its edges fade. */
+  @media (min-width: 1921px) {
+    .lit::before {
+      width: 1920px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+  }
+
+  #differs {
+    --light: radial-gradient(520px 400px at 74% 38%, rgb(146 131 255 / 0.14), transparent 70%),
+      radial-gradient(380px 300px at 30% 70%, rgb(73 234 242 / 0.06), transparent 70%);
+  }
+
+  #open {
+    --light: radial-gradient(520px 480px at 24% 30%, rgb(146 131 255 / 0.15), transparent 70%),
+      radial-gradient(480px 440px at 78% 72%, rgb(26 255 155 / 0.09), transparent 70%);
+  }
+
+  #questions {
+    --light: radial-gradient(500px 380px at 72% 50%, rgb(73 234 242 / 0.08), transparent 70%),
+      radial-gradient(420px 340px at 26% 58%, rgb(146 131 255 / 0.13), transparent 70%);
+  }
+
+  .prose section:first-child {
+    margin-top: 0;
+  }
+
+  /* At most 2.8rem, so "IDEs, ADEs, and agent frameworks" keeps a line; on phones, by the width, so
+   * "Open Agent Environments" fills one and no more. */
+  .prose h2 {
+    font-size: clamp(1.5rem, 7.6vw, 2.8rem);
+    letter-spacing: -0.04em;
+  }
+
+  .prose p {
+    margin-top: 20px;
+    color: var(--fg-2);
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  /* Each sentence starts a line of its own; within one, a line breaks only between phrases. */
+  .said {
+    display: block;
+  }
+
+  .prose .said-lead {
+    margin-top: 22px;
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+
+  /* Wider than the words around them, so cards fit side by side. */
+  .three,
+  .principles,
+  .group {
+    --span: min(100vw - 2 * var(--pad), 64rem);
+    width: var(--span);
+    margin-left: calc((100% - var(--span)) / 2);
+  }
+
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 36px;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Rows shared by the three: title, line, and each answer, so the answers line up across them. */
+  .three li {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    gap: 0;
+    padding: 30px 30px 14px;
+    border-radius: 28px;
+  }
+
+  .short {
+    display: block;
+    font-size: clamp(3rem, 2.2rem + 2.4vw, 4.25rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+  }
+
+  .long {
+    display: block;
+    margin-top: 10px;
+    color: var(--fg-3);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+  }
+
+  .prose .line {
+    margin-top: 26px;
+    color: var(--fg);
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+
+  .three dl {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    margin: 22px 0 0;
+  }
+
+  .three dl div {
+    display: grid;
+    grid-template-columns: 5em 1fr;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgb(var(--ink) / 0.08);
+  }
+
+  .three dt {
+    color: var(--fg-3);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  .three dd {
+    margin: 0;
+    color: var(--fg-2);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  /* Ours: lit from inside, its name in the aurora's colors. */
+  .three .ours {
+    background:
+      radial-gradient(120% 80% at 80% 0%, rgb(26 255 155 / 0.14), transparent 60%),
+      radial-gradient(90% 70% at 0% 100%, rgb(146 131 255 / 0.16), transparent 65%),
+      var(--glass-fill);
+    box-shadow: var(--rim), inset 0 0 0 1px rgb(26 255 155 / 0.22), var(--glow), var(--drop);
+  }
+
+  .ours .short {
+    width: fit-content;
+    background: linear-gradient(100deg, var(--text-green), var(--text-glacier) 55%, var(--text-violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ours dd {
+    color: var(--fg);
+  }
+
+  /* With Reduce transparency, ours turns solid like the other glass, its light kept to the rim. */
+  @media (prefers-reduced-transparency: reduce) {
+    .three .ours {
+      background: rgb(var(--solid));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ours .short {
+      background: none;
+      color: CanvasText;
+    }
+  }
+
+  /* Below the width where their answers fit beside the labels, the three stack, each a short card. */
+  @media (max-width: 68.6875em) {
+    .three {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: auto;
+      margin-left: 0;
+    }
+
+    .three li,
+    .three dl {
+      grid-row: auto;
+      grid-template-rows: none;
+    }
+
+    .three li {
+      padding: 24px 24px 10px;
+    }
+  }
+
+  /* On the smallest phones, a little less around the words, so each answer keeps to its line. */
+  @media (max-width: 25em) {
+    .three li {
+      padding: 22px 18px 8px;
+    }
+
+    .three dl div {
+      grid-template-columns: 4.75em 1fr;
+      gap: 10px;
+    }
+  }
+
+  /* What the table answers: none of these four. Its last row says what an OAE is instead. */
+  .answer {
+    margin-top: clamp(48px, 7vw, 72px);
+    font-size: clamp(1.25rem, 5.6vw, 1.75rem);
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .table-wrap {
+    margin-top: 24px;
+    padding: 8px 0 0;
+    overflow-x: auto;
+    border-radius: 24px;
+  }
+
+  table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 0.9875rem;
+  }
+
+  th,
+  td {
+    padding: 14px 20px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    color: var(--fg-3);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  tbody tr + tr {
+    border-top: 1px solid rgb(var(--ink) / 0.07);
+  }
+
+  tbody th {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  td {
+    color: var(--fg-2);
+  }
+
+  /* One flat tint, down to the rounded edge: a gradient would start again in every cell. */
+  tr.ours th,
+  tr.ours td {
+    color: var(--fg);
+    background: rgb(26 255 155 / 0.08);
+  }
+
+  tr.ours th {
+    color: var(--text-green);
+  }
+
+  tbody tr:last-child :is(th, td) {
+    padding-bottom: 20px;
+  }
+
+  /* On phones, each kind of software is a block of its own: its name, what it gives, and what you do. */
+  @media (max-width: 640px) {
+    table {
+      min-width: 0;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      display: block;
+      padding: 14px 18px;
+    }
+
+    tbody tr:last-child {
+      padding-bottom: 18px;
+    }
+
+    tbody th,
+    tbody td,
+    tbody tr:last-child :is(th, td) {
+      display: block;
+      padding: 0;
+    }
+
+    tbody th {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    tbody td {
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    td.gives {
+      color: var(--fg);
+    }
+
+    td.you {
+      color: var(--fg-2);
+    }
+
+    tr.ours {
+      background: rgb(26 255 155 / 0.08);
+    }
+
+    tr.ours th,
+    tr.ours td {
+      background: none;
+    }
+  }
+
+  /* The principles, in two groups of four. A glyph lights in its tone as its tile lands. */
+  .prose .group {
+    margin-top: clamp(40px, 6vw, 56px);
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .tone-green {
+    --tone: var(--text-green);
+    --tint: 26 255 155;
+  }
+
+  .tone-glacier {
+    --tone: var(--text-glacier);
+    --tint: 73 234 242;
+  }
+
+  .tone-violet {
+    --tone: var(--text-violet);
+    --tint: 146 131 255;
+  }
+
+  .tone-pink {
+    --tone: var(--text-pink);
+    --tint: 255 127 192;
+  }
+
+  .tone-ember {
+    --tone: var(--text-ember);
+    --tint: 255 189 74;
+  }
+
+  .lamp {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    color: var(--tone);
+    background-color: rgb(var(--tint) / 0.12);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--tint) / 0.3),
+      0 0 26px -6px rgb(var(--tint) / 0.6);
+  }
+
+  .lamp svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lamp :global(.knob) {
+    fill: currentColor;
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .principles li {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 26px 22px;
+    border-radius: 26px;
+  }
+
+  .principles h4 {
+    margin-top: 18px;
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .prose .principles p {
+    margin-top: 6px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .prose .principles .formal {
+    margin-top: auto;
+    padding-top: 16px;
+    color: var(--fg-3);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  :global(.reveal) .principles li:not([data-shown]) .lamp {
+    color: var(--fg-3);
+    background-color: rgb(var(--ink) / 0.05);
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+
+  :global(.reveal) .principles li[data-shown] .lamp {
+    transition:
+      color 700ms ease,
+      background-color 700ms ease,
+      box-shadow 900ms var(--glide);
+    transition-delay: calc(var(--delay, 0ms) + 420ms);
+  }
+
+  /* On phones, one column of shorter tiles: the glyph beside the title, the rest under them. */
+  @media (max-width: 639px) {
+    .principles,
+    .group {
+      width: auto;
+      margin-left: 0;
+    }
+
+    .principles {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .principles li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 12px;
+      padding: 18px 20px 16px;
+      border-radius: 22px;
+    }
+
+    .principles .lamp {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+    }
+
+    .principles .lamp svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .principles h4 {
+      margin-top: 0;
+      font-size: 1.125rem;
+    }
+
+    .prose .principles p {
+      grid-column: 1 / -1;
+      margin-top: 10px;
+      font-size: 0.9375rem;
+    }
+
+    .prose .principles .formal {
+      margin-top: 0;
+      padding-top: 6px;
+    }
+  }
+
+  /* The two kinds of agents, each lit by its own color from a corner. */
+  .duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .duo li {
+    position: relative;
+    padding: 28px 28px 30px;
+    overflow: hidden;
+    border-radius: 28px;
+  }
+
+  .duo h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+
+  .prose .duo p {
+    margin-top: 12px;
+    color: var(--fg);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  .orb {
+    position: absolute;
+    top: -80px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(var(--tint) / 0.55), transparent 68%);
+    filter: blur(10px);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .prose .status {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    width: fit-content;
+    margin-top: 16px;
+    padding: 12px 20px;
+    border-radius: 22px;
+    background: rgb(var(--ink) / 0.045);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    color: var(--fg-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .status-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-ember);
+    box-shadow: 0 0 12px rgb(255 189 74 / 0.7);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 639px) {
+    .duo {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .duo li {
+      padding: 24px 22px 26px;
+    }
+  }
+
+  .faq {
+    display: grid;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  details {
+    border-radius: 24px;
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid var(--fg-3);
+    border-bottom: 2px solid var(--fg-3);
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform 500ms var(--spring);
+  }
+
+  details[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  /* The keyboard's ring goes around the whole card, in its shape; without :has(), around the question. */
+  @supports selector(:has(*)) {
+    summary:focus-visible {
+      outline: none;
+    }
+
+    details:has(summary:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+  }
+
+  /* As specific as .prose p, which would otherwise push the answer 20px down. */
+  .faq details p {
+    max-width: 36rem;
+    margin: 0;
+    padding: 0 24px 22px;
+  }
+
+  /* On the smallest phones, a little less room around a question keeps its lines whole. */
+  @media (max-width: 340px) {
+    summary {
+      gap: 10px;
+      padding-inline: 18px;
+    }
+
+    .faq details p {
+      padding-inline: 18px;
+    }
+  }
+
+  /* The repository's name stays whole: a break after its hyphen would read as two names. */
+  .faq details a {
+    white-space: nowrap;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 640ms var(--glide),
+      content-visibility 640ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
+  /* On its own: a browser that doesn't know ::details-content would drop a whole list with it. */
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content {
+      transition: none;
+    }
+  }
+
+  /* The end: the aurora rises once more, behind the way in. */
+  .band {
+    --water: clamp(96px, 15svh, 160px);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    text-align: center;
+  }
+
+  .band .sky {
+    --fade: transparent, rgb(0 0 0 / 0.1) 6.8%, rgb(0 0 0 / 0.35) 13.6%, rgb(0 0 0 / 0.65) 20.4%,
+      rgb(0 0 0 / 0.9) 27.2%, #000 34%;
+    -webkit-mask-image: linear-gradient(to bottom, var(--fade));
+    mask-image: linear-gradient(to bottom, var(--fade));
+  }
+
+  /* The band's sky eases into the page, so the footer under it starts with no line or tint of its own. */
+  :global(#main:has(> .band) + .foot) {
+    border-top: 0;
+    background: none;
+  }
+
+  .band .sky[data-lit] {
+    opacity: 1;
+  }
+
+  .band .horizon {
+    bottom: var(--water);
+  }
+
+  .band-in {
+    position: relative;
+    isolation: isolate;
+    padding-top: clamp(120px, 16vw, 200px);
+    padding-bottom: calc(var(--water) + clamp(36px, 6vh, 64px));
+  }
+
+  /* A soft dusk behind the words, so that they read over the brightest aurora. */
+  .band-in::before {
+    content: "";
+    position: absolute;
+    inset: 30% 10% 0;
+    z-index: -1;
+    border-radius: 40%;
+    background: rgb(var(--void) / 0.5);
+    filter: blur(56px);
+    pointer-events: none;
+  }
+
+  /* By day dark words read on the pastel sky without it, and its blur would band into faint lines. */
+  :global(:root[data-sky="day"]) .band-in::before {
+    display: none;
+  }
+
+  .band-title {
+    font-size: clamp(2.125rem, 1.35rem + 3.4vw, 4.5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    text-shadow: 0 2px 40px rgb(var(--void) / 0.6);
+  }
+
+  .band-title .sentence {
+    display: block;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: clamp(28px, 4vw, 40px);
+  }
+
+  @media (forced-colors: active) {
+    .lamp,
+    .prose .status {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>
+
+<script>
+  import "../scripts/skies";
+
+  // The contents row scrolls when it's wider than its place, and fades out on the side that has more.
+  for (const row of document.querySelectorAll<HTMLElement>("[data-contents] ul")) {
+    const mark = () => {
+      const more = [];
+      if (row.scrollLeft > 2) more.push("start");
+      if (row.scrollLeft + row.clientWidth < row.scrollWidth - 2) more.push("end");
+      if (more.length) row.dataset.more = more.join(" ");
+      else delete row.dataset.more;
+    };
+    row.addEventListener("scroll", mark, { passive: true });
+    new ResizeObserver(mark).observe(row);
+  }
+</script>

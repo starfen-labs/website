@@ -1,0 +1,384 @@
+---
+// Why agents need an environment, in two pictures: apart today, and together around your computer.
+// In the second, the agents glide into orbit, then a line runs from your computer out to your phone, once.
+import Mark from "./Mark.astro";
+
+const center = { x: 156, y: 104 };
+const orbit = { rx: 122, ry: 70 };
+const mark = 44;
+const on = (degrees: number) => {
+  const r = (degrees * Math.PI) / 180;
+  return { x: center.x + Math.cos(r) * orbit.rx, y: center.y + Math.sin(r) * orbit.ry };
+};
+// Each agent starts where the first picture has it, and ends on the orbit.
+const agents = [
+  { tone: "green", from: { x: 136, y: 20 }, to: on(-145), at: 0 },
+  { tone: "glacier", from: { x: 302, y: 31 }, to: on(-35), at: 90 },
+  { tone: "pink", from: { x: 146, y: 122 }, to: on(145), at: 180 },
+];
+const fixed = (n: number) => Number(n.toFixed(1));
+// The line from your computer's side out to the phone's, under the agents on the orbit.
+const wire = `M${center.x + mark / 2 + 6} ${center.y + 2}C${center.x + 66} ${center.y + 4} 262 152 288 158`;
+---
+
+<div class="apart">
+  <div class="glass apart-card today">
+    <h3>Today</h3>
+    <div class="figure">
+      <svg viewBox="0 0 360 220" aria-hidden="true" focusable="false">
+        <rect class="pane" x="16" y="20" width="120" height="78" rx="12"></rect>
+        <path class="rule" d="M16 40h120"></path>
+        <circle class="light" cx="29" cy="30" r="2.5"></circle>
+        <circle class="light" cx="38" cy="30" r="2.5"></circle>
+        <circle class="light" cx="47" cy="30" r="2.5"></circle>
+        <path class="ink" d="M30 56l8 7-8 7M44 72h16"></path>
+        <rect class="pane" x="30" y="122" width="116" height="80" rx="12"></rect>
+        <path class="rule" d="M62 122v80"></path>
+        <path class="faint" d="M40 138h12M40 150h12M40 162h12M74 140h56M74 154h44M74 168h50"></path>
+        <path class="pane" d="M252 80h66a20 20 0 0 0 1-40a28 28 0 0 0-53-8a22 22 0 0 0-14 48z"></path>
+        <path class="wire broken" d="M288 152L232 121M212 106L146 70"></path>
+        <rect class="pane" x="288" y="118" width="48" height="88" rx="12"></rect>
+        <path class="rule" d="M306 127h12"></path>
+        {
+          agents.map(({ tone, from }) => (
+            <g class={`agent ${tone}`}>
+              <circle class="halo" cx={from.x} cy={from.y} r="13" />
+              <circle class="core" cx={from.x} cy={from.y} r="5.5" />
+            </g>
+          ))
+        }
+      </svg>
+    </div>
+    <p>
+      <span class="said">
+        <span class="sentence">Each agent lives apart:</span>{" "}
+        <span class="sentence"><span class="sentence">its own terminal, its own app,</span>{" "}<span class="sentence">its own cloud.</span></span>
+      </span>{" "}
+      <span class="said">
+        <span class="sentence"><span class="sentence">What it made</span>{" "}<span class="sentence">on your computer</span></span>{" "}
+        <span class="sentence"><span class="sentence">is hard to see</span>{" "}<span class="sentence">from your phone.</span></span>
+      </span>
+    </p>
+  </div>
+
+  <div class="glass apart-card with" data-together>
+    <h3>With an environment</h3>
+    <div class="figure">
+      <svg viewBox="0 0 360 220" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="together-glow">
+            <stop offset="0" stop-color="#9283FF" stop-opacity="0.5"></stop>
+            <stop offset="0.5" stop-color="#49EAF2" stop-opacity="0.12"></stop>
+            <stop offset="1" stop-color="#49EAF2" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <circle class="glow" cx={center.x} cy={center.y} r="84" fill="url(#together-glow)"></circle>
+        <ellipse class="orbit" cx={center.x} cy={center.y} rx={orbit.rx} ry={orbit.ry}></ellipse>
+        <path class="wire lit-wire" d={wire} pathLength="1"></path>
+        <path class="wire solid" d={wire} pathLength="1"></path>
+        <path
+          class="folder"
+          d={`M${center.x - 64} ${center.y - 6}a3.5 3.5 0 0 1 3.5-3.5h7.5l3.5 3.7h11a3.5 3.5 0 0 1 3.5 3.5V${center.y + 14}a3.5 3.5 0 0 1-3.5 3.5h-22a3.5 3.5 0 0 1-3.5-3.5z`}
+        ></path>
+        <g transform={`translate(${center.x - mark / 2} ${center.y - mark / 2})`}>
+          <Mark size={mark} id="mark-together" />
+        </g>
+        <rect class="pane" x="288" y="118" width="48" height="88" rx="12"></rect>
+        <path class="rule" d="M306 127h12"></path>
+        <g class="rows">
+          {
+            agents.map(({ tone }, n) => (
+              <g class={`agent-row ${tone}`}>
+                <circle class="core" cx="300" cy={148 + n * 16} r="3.2" />
+                <path class="faint" d={`M308 ${148 + n * 16}h${18 - n * 4}`} />
+              </g>
+            ))
+          }
+        </g>
+        {
+          agents.map(({ tone, from, to, at }) => (
+            <g class={`agent ${tone}`} style={`--x: ${fixed(from.x - to.x)}px; --y: ${fixed(from.y - to.y)}px; --at: ${at}ms`}>
+              <circle class="halo" cx={fixed(to.x)} cy={fixed(to.y)} r="13" />
+              <circle class="core" cx={fixed(to.x)} cy={fixed(to.y)} r="5.5" />
+            </g>
+          ))
+        }
+      </svg>
+      <span class="label" aria-hidden="true" style={`left: ${(center.x / 360) * 100}%; top: ${((center.y + mark / 2 + 8) / 220) * 100}%`}>
+        Your computer
+      </span>
+    </div>
+    <p>
+      <span class="said"><span class="sentence">One place, next to your files.</span></span>{" "}
+      <span class="said">
+        <span class="sentence"><span class="sentence">You see</span>{" "}<span class="sentence">what each one is doing,</span></span>{" "}
+        <span class="sentence">wherever you are.</span>
+      </span>
+    </p>
+  </div>
+</div>
+
+<script>
+  for (const card of document.querySelectorAll<HTMLElement>("[data-together]")) {
+    new IntersectionObserver(
+      ([entry], watch) => {
+        if (!entry.isIntersecting) return;
+        card.dataset.played = "";
+        watch.disconnect();
+      },
+      { threshold: 0.5 },
+    ).observe(card);
+  }
+</script>
+
+<style>
+  /* Wider than the words around them, as the three cards above are, so the pictures have room. */
+  .apart {
+    --span: min(100vw - 2 * var(--pad), 64rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: var(--span);
+    margin: 36px 0 0 calc((100% - var(--span)) / 2);
+  }
+
+  .apart-card {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 30px 30px;
+    border-radius: 28px;
+  }
+
+  h3 {
+    font-size: 1.375rem;
+    letter-spacing: -0.025em;
+  }
+
+  .with h3 {
+    width: fit-content;
+    background: linear-gradient(100deg, var(--text-green), var(--text-glacier) 60%, var(--text-violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .figure {
+    position: relative;
+    margin: 20px 0 0;
+    aspect-ratio: 360 / 220;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  p {
+    margin-top: 22px;
+    color: var(--fg-2);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .with p {
+    color: var(--fg);
+  }
+
+  /* Each sentence starts a line of its own; within one, a line breaks only between phrases. */
+  .said {
+    display: block;
+  }
+
+  .pane {
+    fill: rgb(var(--void) / 0.55);
+    stroke: rgb(var(--ink) / 0.18);
+    stroke-width: 1.25;
+  }
+
+  .rule {
+    fill: none;
+    stroke: rgb(var(--ink) / 0.14);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+  }
+
+  .light {
+    fill: rgb(var(--ink) / 0.26);
+  }
+
+  .ink {
+    fill: none;
+    stroke: rgb(var(--ink) / 0.5);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .faint {
+    fill: none;
+    stroke: rgb(var(--ink) / 0.2);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .wire {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .broken {
+    stroke: rgb(var(--ink) / 0.34);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 6;
+  }
+
+  /* One dash as long as the line, then a gap twice as long: hidden in the gap, not even its round end shows. */
+  .solid {
+    stroke: var(--text-glacier);
+    stroke-width: 2.25;
+    stroke-dasharray: 1 2;
+  }
+
+  .lit-wire {
+    stroke: rgb(73 234 242 / 0.22);
+    stroke-width: 8;
+    stroke-dasharray: 1 2;
+  }
+
+  .orbit {
+    fill: none;
+    stroke: rgb(var(--ink) / 0.2);
+    stroke-width: 1.25;
+    stroke-dasharray: 2 5;
+  }
+
+  .folder {
+    fill: rgb(73 234 242 / 0.12);
+    stroke: var(--text-glacier);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .agent,
+  .agent-row {
+    --tone: var(--text-green);
+    --tint: 26 255 155;
+  }
+
+  .glacier {
+    --tone: var(--text-glacier);
+    --tint: 73 234 242;
+  }
+
+  .pink {
+    --tone: var(--text-pink);
+    --tint: 255 127 192;
+  }
+
+  .core {
+    fill: var(--tone);
+  }
+
+  .halo {
+    fill: rgb(var(--tint) / 0.2);
+  }
+
+  .label {
+    position: absolute;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(var(--void) / 0.72);
+    color: var(--fg);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  /* Where things glide (see Base.astro), the agents start apart and the phone has no line yet. Without
+   * scripts, with less motion, or paused, the picture is as it ends. */
+  :global(.reveal) .with .agent {
+    transform: translate(var(--x), var(--y));
+  }
+
+  :global(.reveal) .with[data-played] .agent {
+    transform: none;
+    transition: transform var(--spring-time) var(--spring) calc(var(--at) + 350ms);
+  }
+
+  /* The line runs out once the agents are in orbit, at an even pace that never runs past its end, and the
+   * phone shows the agents as it arrives. */
+  :global(.reveal) .with .wire {
+    stroke-dashoffset: 1.02;
+  }
+
+  :global(.reveal) .with[data-played] .wire {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 950ms cubic-bezier(0.45, 0, 0.2, 1) 1000ms;
+  }
+
+  :global(.reveal) .with .rows {
+    opacity: 0;
+  }
+
+  :global(.reveal) .with[data-played] .rows {
+    opacity: 1;
+    transition: opacity 600ms ease 1850ms;
+  }
+
+  :global(:root[data-still]) .with .agent {
+    transform: none;
+    transition: none;
+  }
+
+  :global(:root[data-still]) .with .wire {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  :global(:root[data-still]) .with .rows {
+    opacity: 1;
+    transition: none;
+  }
+
+  @media print {
+    .with .agent {
+      transform: none !important;
+    }
+
+    .with .wire {
+      stroke-dashoffset: 0 !important;
+    }
+
+    .with .rows {
+      opacity: 1 !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .with h3 {
+      background: none;
+      color: CanvasText;
+    }
+
+    .label {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* On phones, one card under the other, each as wide as the words. */
+  @media (max-width: 639px) {
+    .apart {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      width: auto;
+      margin-left: 0;
+    }
+
+    .apart-card {
+      padding: 24px 22px 26px;
+    }
+  }
+</style>
