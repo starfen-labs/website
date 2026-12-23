@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { bind, properNames, untouched } from "../integrations/proper-names.mjs";
+import { withoutTags } from "./html.mjs";
 
 test("the list holds names of two words or more, each once", () => {
   assert.ok(properNames.length >= 10, "the list is missing");
@@ -48,7 +49,7 @@ test("the site is built", () => {
 
 // Checked on its own terms, not by the binding's code: no name keeps a plain space, but in titles,
 // one of three words or more may.
-const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, "\u00a0");
+const plain = (html) => withoutTags(html).replace(/&nbsp;/g, "\u00a0");
 const loose = (text, names) =>
   names.flatMap((name) => {
     const pattern = new RegExp(`\\b${name.split(" ").join("[ \\t\\r\\n]+")}(?=s?\\b)`, "g");

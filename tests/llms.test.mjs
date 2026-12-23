@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { withoutTags } from "./html.mjs";
 
 const dist = new URL("../dist", import.meta.url).pathname;
 const text = readFileSync(join(dist, "llms.txt"), "utf8");
@@ -21,15 +22,16 @@ test("llms.txt tells how to run Starfen and reach its agents, as the home page d
   const home = readFileSync(join(dist, "index.html"), "utf8");
   for (const said of ["cargo run -- serve", "cargo run -- pair", 'baseURL: "http://127.0.0.1:7827/v1"', 'model: "claude-code"']) {
     assert.ok(text.includes(said), said);
-    assert.ok(home.replace(/<[^>]+>/g, "").replaceAll("&quot;", '"').includes(said), `the home page says ${said}`);
+    assert.ok(withoutTags(home).replaceAll("&quot;", '"').includes(said), `the home page says ${said}`);
   }
 });
 
 test("llms.txt links to pages that are built, and is plain text", () => {
-  const site = "https://starfenlabs.com";
+  const site = new URL("https://starfenlabs.com");
   for (const [, href] of text.matchAll(/\]\((https:\/\/[^)]+)\)/g)) {
-    if (!href.startsWith(site)) continue;
-    const path = new URL(href).pathname;
+    const url = new URL(href);
+    if (url.host !== site.host) continue;
+    const path = url.pathname;
     assert.ok(existsSync(join(dist, path, "index.html")) || existsSync(join(dist, `${path}.html`)), href);
   }
   assert.match(text, /^[\x09\x0a\x20-\x7e]*$/, "only plain characters, no no-break spaces or arrows");

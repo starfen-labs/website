@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { withoutTags } from "./html.mjs";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 const pages = (dir) =>
@@ -15,9 +16,7 @@ const built = pages(dist).map((file) => ({ path: `/${relative(dist, file)}`, htm
 
 const body = (html) => html.slice(html.indexOf("<body"));
 const text = (html) =>
-  html
-    .replace(/<svg[\s\S]*?<\/svg>/g, "")
-    .replace(/<[^>]+>/g, "")
+  withoutTags(html.replace(/<svg[\s\S]*?<\/svg>/g, ""))
     .replace(/&[a-z#0-9]+;/g, "x")
     .trim();
 const named = (attrs, inner) => /aria-label(?:ledby)?="[^"]+"/.test(attrs) || text(inner) !== "";

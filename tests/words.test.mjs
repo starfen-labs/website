@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { untouched } from "../integrations/proper-names.mjs";
+import { withoutTags } from "./html.mjs";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 const pages = (dir) =>
@@ -13,7 +14,7 @@ const pages = (dir) =>
     return name.endsWith(".html") ? [path] : [];
   });
 const built = pages(dist).map((file) => ({ path: `/${relative(dist, file)}`, html: readFileSync(file, "utf8") }));
-const shown = (html) => html.replace(untouched, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, "\u00a0");
+const shown = (html) => withoutTags(html.replace(untouched, " ")).replace(/&nbsp;/g, "\u00a0");
 const words = (part) => part.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
 
 test("the site is built", () => {
