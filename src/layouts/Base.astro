@@ -112,12 +112,7 @@ const imageAlt =
       if (!still && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reveal");
       // Arriving by a page change, the page glides in as a whole, so its parts don't enter again.
       addEventListener("pagereveal", (event) => {
-        document.querySelector("main")?.style.removeProperty("view-transition-name");
         if (event.viewTransition) document.documentElement.setAttribute("data-arrived", "");
-      });
-      // Leaving, <main> takes a name of its own, so it fades where it is, not sliding to the new page's place.
-      addEventListener("pageswap", (event) => {
-        if (event.viewTransition) document.querySelector("main")?.style.setProperty("view-transition-name", "page-out");
       });
       // Links within the page glide there. A page opened at a #part is there at once, without the ride.
       document.addEventListener("click", (event) => {

@@ -38,8 +38,18 @@ for (const { path, css } of built) {
     const named = [...css.matchAll(/([^{}]+)\{[^{}]*view-transition-name:\s*([\w-]+)/g)]
       .filter(([, , name]) => name !== "none" && name !== "auto")
       .map(([, selector]) => selector.trim());
-    assert.ok(named.length > 0, "the page and the bar should be named");
+    assert.ok(named.length > 0, "the bar should be named");
     for (const selector of named) assert.doesNotMatch(selector.replace(/\[data-astro-cid-\w+\]/g, ""), /\.[a-z]/i, selector);
+  });
+}
+
+// On iPhone, Safari puts a part as tall as a page, named on its own, in the wrong place while pages
+// change. So the page moves as one picture of the screen, and only the bar has a name.
+for (const { path, css } of built) {
+  test(`${path} moves between pages as one picture`, () => {
+    const names = [...css.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((match) => match[1]);
+    assert.deepEqual([...new Set(names)].filter((name) => name !== "none"), ["bar"]);
+    assert.match(css, /::view-transition-new\(root\)\{[^}]*animation:\s*page-in/);
   });
 }
 
