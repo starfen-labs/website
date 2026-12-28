@@ -151,8 +151,8 @@ const source = {
         </p>
       </div>
       <p class="visually-hidden">
-        A sketch of Starfen at work: the Personal Agent hands a task to a Working Agent, which asks for permission,
-        gets it from your phone, and finishes.
+        Claude Code makes slides on your computer. You approve a command and preview the slides on your phone.
+        Codex and OpenCode work in parallel. The Personal Agent reminds you to pick up the kids.
       </p>
     </div>
     <div class="horizon" data-horizon aria-hidden="true"></div>
@@ -165,9 +165,9 @@ const source = {
         <div>
           <p class="intro define-intro">
             <span class="verse why"><span class="sentence">Today, each agent lives apart,</span> <span class="sentence">in its own app, terminal, or cloud.</span></span>{" "}
-            <span class="verse"><span class="sentence">An Open Agent Environment</span> <span class="sentence">gives them one place to live and work:</span></span>{" "}
-            <span class="verse"><span class="sentence">next to your files,</span> <span class="sentence">with the models you choose,</span></span>{" "}
-            <span class="verse">and in reach of every device you carry.</span>
+            <span class="verse"><span class="sentence">An Open Agent Environment</span> <span class="sentence">makes your computer their home:</span></span>{" "}
+            <span class="verse"><span class="sentence">set up for them, next to your files,</span> <span class="sentence">with the models you choose,</span></span>{" "}
+            <span class="verse">and open to every device you carry.</span>
           </p>
           <p class="define-link"><a href="/open-agent-environment/">What’s an Open&nbsp;Agent&nbsp;Environment?</a></p>
         </div>
@@ -192,10 +192,10 @@ const source = {
           <h3>Your agents</h3>
           <p><span class="verse">Give them work.</span> <span class="verse">Watch, answer, and step in.</span></p>
           <ul class="chips" aria-label="Agents in Starfen">
-            <li><span class="chip-dot violet"></span>Personal Agent <small>Planning tomorrow</small></li>
-            <li><span class="chip-dot green"></span>Claude Code <small>Writing index.html</small></li>
+            <li><span class="chip-dot violet"></span>Personal Agent <small>Pickup at 6</small></li>
+            <li><span class="chip-dot green"></span>Claude Code <small>Writing slides.html</small></li>
             <li><span class="chip-dot ember"></span>Codex <small>Needs you</small></li>
-            <li><span class="chip-dot glacier"></span>OpenCode <small>Done</small></li>
+            <li><span class="chip-dot glacier"></span>OpenCode <small>Checking links</small></li>
           </ul>
         </article>
         <article class="glass tile files-tile">
@@ -291,9 +291,9 @@ const source = {
                   <li><span class="pink"></span>OpenCode</li>
                 </ul>
                 <div class="session">
-                  <span class="asked">Make a site for our Kyoto trip.</span>{" "}
-                  <span class="step">Wrote <span class="path">index.html</span></span>{" "}
-                  <span class="step">Wrote <span class="path">days.js</span></span>{" "}
+                  <span class="asked">Make slides from my Kyoto notes.</span>{" "}
+                  <span class="step">Read <span class="path">notes.md</span></span>{" "}
+                  <span class="step">Wrote <span class="path">slides.html</span></span>{" "}
                   <span class="step">Done in 4 minutes</span>{" "}
                   <span class="say">Say more to Claude Code</span>
                 </div>
@@ -305,21 +305,21 @@ const source = {
             <span class="script-bar"><i></i><i></i><i></i><b>links.py</b></span>{" "}
             <code>reply = starfen.responses.create(</code>{" "}
             <code>    model=<span class="string">"opencode"</span>,</code>{" "}
-            <code>    input=<span class="string">"Check the hotel links"</span>,</code>{" "}
+            <code>    input=<span class="string">"Check the links in slides.html"</span>,</code>{" "}
             <code>)</code>{" "}
             <code>print(reply.output_text)</code>
           </div>
           <div class="phone">
             <div class="phone-screen">
-              <div class="phone-island"><span></span>Personal Agent</div>
+              <div class="phone-island"><span></span>Claude Code</div>
               <div class="bubble agent-bubble">
-                The trip site is ready. Claude Code made it while you were out.{" "}
-                <span class="file-chip"><span class="path">trip-site/index.html</span></span>
+                Your Kyoto slides are ready to preview.{" "}
+                <span class="file-chip"><span class="path">Kyoto/slides.html</span></span>
               </div>
-              <div class="bubble you-bubble">Nice. Have Codex add the hotels too.</div>
+              <div class="bubble you-bubble">Move the map to the first slide.</div>
               <div class="ask">
-                <span class="ask-who"><span class="ask-dot"></span>Codex</span>{" "}
-                <span class="ask-what">Wants to edit 2 files in <span class="path">trip-site/</span></span>{" "}
+                <span class="ask-who"><span class="ask-dot"></span>Claude Code</span>{" "}
+                <span class="ask-what">Allow edits to <span class="path">slides.html</span>?</span>{" "}
                 <span class="ask-buttons"><span>Deny</span> <span class="yes">Allow</span></span>
               </div>
             </div>
@@ -337,6 +337,7 @@ const source = {
           <li><strong>Pair with a code.</strong> Allow it once, on a device you trust, or in a terminal.</li>
           <li><strong>Each key does only what you allow:</strong> everything, or only the shared folder and uploads. Take one away, and only the devices it let in are cut off.</li>
           <li><strong>Reach it from anywhere.</strong> Through Tailscale, over HTTPS, with no port open to the internet.</li>
+          <li><strong>Keep your computer awake and online.</strong> Your agents work on it while you're away.</li>
         </ul>
       </div>
     </div>
@@ -1512,8 +1513,8 @@ const source = {
     width: 0.692em;
     height: 0.692em;
     border-radius: 50%;
-    background: var(--sf-violet);
-    box-shadow: 0 0 0.77em var(--sf-violet);
+    background: var(--sf-green);
+    box-shadow: 0 0 0.77em var(--sf-green);
   }
 
   .bubble {

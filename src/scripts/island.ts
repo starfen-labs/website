@@ -30,26 +30,20 @@ const GAP = 0.55;
 /** The least room under a card's last row, in em. With larger type, the card grows to keep it. */
 export const ROOM = 0.75;
 
-function story(agent: string, task: string, file: string, ask: string): Step[] {
-  const pa = "Personal Agent";
-  const dot: Pill = { who: pa, what: "", tone: "violet", width: LINE };
-  return [
-    { main: { who: pa, what: "Here, quietly", tone: "violet", width: 16.7 }, hold: 1700 },
-    { main: { who: pa, what: `Planning ${task}`, tone: "violet", width: 19.5, card: true, thinking: true }, hold: 2600 },
-    { main: { who: pa, what: `Handing it to ${agent}`, tone: "violet", width: 19.5, card: true }, hold: 2000 },
-    { main: dot, side: { who: agent, what: "Starting", tone: "green", width: 12 }, hold: 1500 },
-    { main: dot, side: { who: agent, what: `Writing ${file}`, tone: "green", width: 18.5, card: true, progress: 0.38 }, hold: 2300 },
-    { main: dot, side: { who: agent, what: ask, tone: "ember", width: 18.5, card: true, action: "Allow" }, hold: 2300 },
-    { main: dot, side: { who: agent, what: "Allowed from your phone", tone: "glacier", width: 18.5, card: true, progress: 0.72 }, hold: 1700 },
-    { main: dot, side: { who: agent, what: "Done", tone: "green", width: 10, progress: 1 }, hold: 1300 },
-    { main: { who: pa, what: `${task[0].toUpperCase()}${task.slice(1)} is ready`, tone: "green", width: 19.5, card: true, path: file }, hold: 3200 },
-  ];
-}
+const claude = "Claude Code";
+const codex: Pill = { who: "Codex", what: "", tone: "glacier", width: LINE };
 
 export const STEPS: Step[] = [
-  ...story("Claude Code", "the trip site", "trip-site/index.html", "Run npm install?"),
-  ...story("Codex", "a fix for the test", "src/pay.ts", "Edit 2 files?"),
-  ...story("OpenCode", "the changelog", "CHANGELOG.md", "Read ~/notes?"),
+  { main: { who: claude, what: "Making your slides", tone: "green", width: 19.5, card: true, thinking: true }, hold: 2800 },
+  { main: { who: claude, what: "Run ./build.sh?", tone: "ember", width: 19.5, card: true, action: "Allow" }, hold: 2600 },
+  { main: { who: claude, what: "Approved from your phone", tone: "glacier", width: 19.5, card: true }, hold: 2300 },
+  { main: { who: claude, what: "Your slides are ready", tone: "green", width: 19.5, card: true, path: "Kyoto/slides.html" }, hold: 2400 },
+  { main: { who: "Starfen", what: "Preview on your phone", tone: "glacier", width: 19.5, card: true, path: "Kyoto/slides.html" }, hold: 3000 },
+  { main: { who: "Codex", what: "Running tests", tone: "glacier", width: 15, thinking: true }, hold: 2000 },
+  { main: codex, side: { who: "OpenCode", what: "Checking links", tone: "green", width: 16, card: true, progress: 0.4 }, hold: 2200 },
+  { main: codex, side: { who: "OpenCode", what: "All links work", tone: "green", width: 16, card: true, progress: 1 }, hold: 1900 },
+  { main: { who: "Codex", what: "Tests passed", tone: "green", width: 15 }, hold: 1800 },
+  { main: { who: "Personal Agent", what: "Time to pick up the kids.", tone: "violet", width: 19.5, card: true }, hold: 3400 },
 ];
 
 export const key = (pill: Pill) => `${pill.who}: ${pill.what}`;
